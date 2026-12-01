@@ -24,6 +24,7 @@
  */
 package com.vividflash.qol;
 
+import com.google.inject.Binder;
 import com.google.inject.Provides;
 import com.vividflash.qol.features.AlchProtectFeature;
 import com.vividflash.qol.features.BirdhouseWithdrawLimitFeature;
@@ -48,20 +49,44 @@ import com.vividflash.qol.features.TakeBeforeAttackFeature;
 import com.vividflash.qol.features.UseOnPlayerGuardFeature;
 import com.vividflash.qol.features.WithdrawLimitFeature;
 import com.vividflash.qol.features.WorldhopImplingFeature;
+import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 import javax.inject.Inject;
+import net.runelite.api.ChatMessageType;
+import net.runelite.api.GameState;
+import net.runelite.api.events.GameStateChanged;
+import net.runelite.client.chat.ChatMessageBuilder;
+import net.runelite.client.chat.ChatMessageManager;
+import net.runelite.client.chat.QueuedMessage;
 import net.runelite.client.config.ConfigManager;
+import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 
 @PluginDescriptor(
-    name = "VividFlash QoL AIO",
+    name = "QoL AIO",
     description = "QoL and Misclick Guards in One Plugin",
     tags = {"qol", "misclick", "quality of life", "guard", "bank"}
 )
 public class QolPlugin extends Plugin
 {
+    private static final String LAST_SEEN_VERSION_KEY = "lastSeenVersion";
+
+    // The release the one-time notice below belongs to, not the packaged version.
+    private static final String VERSION = "1.0";
+    private static final String UPDATE_MESSAGE =
+        "QoL AIO v" + VERSION
+            + ": Update Notices now show in Chat after each Update.";
+
+    // Dark red for the one-time notice, legible on either chatbox background.
+    private static final Color NOTICE_COLOR = new Color(0x480000);
+
+    @Inject
+    private ConfigManager configManager;
+
+    @Inject
+    private ChatMessageManager chatMessageManager;
     @Inject
     private UseOnPlayerGuardFeature useOnPlayerGuardFeature;
 
@@ -165,9 +190,47 @@ public class QolPlugin extends Plugin
         features.clear();
     }
 
+    // Says what changed, once, on the first login after an update. A profile with no recorded version
+    // is a fresh install and is stamped without a notice.
+    @Subscribe
+    public void onGameStateChanged(GameStateChanged event)
+    {
+        if (event.getGameState() != GameState.LOGGED_IN)
+        {
+            return;
+        }
+
+        String lastSeen = configManager.getConfiguration(QolConfig.GROUP, LAST_SEEN_VERSION_KEY);
+        if (VERSION.equals(lastSeen))
+        {
+            return;
+        }
+
+        configManager.setConfiguration(QolConfig.GROUP, LAST_SEEN_VERSION_KEY, VERSION);
+        if (lastSeen == null || lastSeen.isEmpty())
+        {
+            return;
+        }
+
+        chatMessageManager.queue(QueuedMessage.builder()
+            .type(ChatMessageType.CONSOLE)
+            .runeLiteFormattedMessage(new ChatMessageBuilder()
+                .append(NOTICE_COLOR, UPDATE_MESSAGE)
+                .build())
+            .build());
+    }
+
     @Provides
     QolConfig provideConfig(ConfigManager configManager)
     {
         return configManager.getConfig(QolConfig.class);
+    }
+
+    @Override
+    public void configure(Binder binder)
+    {
+        // The repot flash feature and its overlays inject each other; an explicit
+        // binding stops Guice from failing on the cycle with a just-in-time one.
+        binder.bind(RepotFlashFeature.class);
     }
 }

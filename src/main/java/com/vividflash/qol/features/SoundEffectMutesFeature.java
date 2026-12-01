@@ -32,10 +32,10 @@ import net.runelite.api.Actor;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.Client;
 import net.runelite.api.Player;
-import net.runelite.api.SoundEffectID;
 import net.runelite.api.WorldType;
 import net.runelite.api.events.AreaSoundEffectPlayed;
 import net.runelite.api.events.SoundEffectPlayed;
+import net.runelite.api.gameval.SoundEffectID;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.eventbus.Subscribe;
@@ -62,67 +62,67 @@ import net.runelite.client.events.ConfigChanged;
 public class SoundEffectMutesFeature implements Feature
 {
     private static final int[] SKILLING = {
-        SoundEffectID.TREE_CHOP,
-        SoundEffectID.TREE_FALLING,
-        SoundEffectID.MINING_TINK,
-        SoundEffectID.COOK_WOOSH,
-        SoundEffectID.SMITH_ANVIL_TINK,
-        SoundEffectID.SMITH_ANVIL_TONK,
-        SoundEffectID.TINDER_STRIKE,
-        SoundEffectID.FIRE_WOOSH,
-        SoundEffectID.PICK_PLANT_BLOOP,
-        SoundEffectID.BURY_BONES,
-        SoundEffectID.ITEM_PICKUP,
-        SoundEffectID.ITEM_DROP,
-        SoundEffectID.GE_INCREMENT_PLOP,
-        SoundEffectID.GE_DECREMENT_PLOP,
-        SoundEffectID.GE_ADD_OFFER_DINGALING,
-        SoundEffectID.GE_COLLECT_BLOOP,
-        SoundEffectID.GE_COIN_TINKLE,
+        SoundEffectID.WOODCHOP,
+        SoundEffectID.TREE_FALL,
+        SoundEffectID.MINE1,
+        SoundEffectID.FRY,
+        SoundEffectID.ANVIL_SINGLE_1,
+        SoundEffectID.ANVIL_SINGLE_2,
+        SoundEffectID.FLINT,
+        SoundEffectID.FIRE_LIT,
+        SoundEffectID.PICK,
+        SoundEffectID.BONES_DOWN,
+        SoundEffectID.PICK2,
+        SoundEffectID.PUT_DOWN,
+        SoundEffectID.GE_UP_AMOUNT,
+        SoundEffectID.GE_DOWN_AMOUNT,
+        SoundEffectID.GE_TRADE_OK,
+        SoundEffectID.GE_COLLECT_ITEMS,
+        SoundEffectID.GE_COLLECT_COINS,
     };
 
     private static final int[] PRAYER = {
-        SoundEffectID.PRAYER_ACTIVATE_THICK_SKIN,
-        SoundEffectID.PRAYER_ACTIVATE_BURST_OF_STRENGTH,
-        SoundEffectID.PRAYER_ACTIVATE_CLARITY_OF_THOUGHT,
-        SoundEffectID.PRAYER_ACTIVATE_SHARP_EYE_RIGOUR,
-        SoundEffectID.PRAYER_ACTIVATE_MYSTIC_WILL_AUGURY,
-        SoundEffectID.PRAYER_ACTIVATE_ROCK_SKIN,
-        SoundEffectID.PRAYER_ACTIVATE_SUPERHUMAN_STRENGTH,
-        SoundEffectID.PRAYER_ACTIVATE_IMPROVED_REFLEXES,
-        SoundEffectID.PRAYER_ACTIVATE_RAPID_RESTORE_PRESERVE,
-        SoundEffectID.PRAYER_ACTIVATE_RAPID_HEAL,
-        SoundEffectID.PRAYER_ACTIVATE_PROTECT_ITEM,
-        SoundEffectID.PRAYER_ACTIVATE_HAWK_EYE,
-        SoundEffectID.PRAYER_ACTIVATE_MYSTIC_LORE,
-        SoundEffectID.PRAYER_ACTIVATE_STEEL_SKIN,
-        SoundEffectID.PRAYER_ACTIVATE_ULTIMATE_STRENGTH,
-        SoundEffectID.PRAYER_ACTIVATE_INCREDIBLE_REFLEXES,
-        SoundEffectID.PRAYER_ACTIVATE_PROTECT_FROM_MAGIC,
-        SoundEffectID.PRAYER_ACTIVATE_PROTECT_FROM_MISSILES,
-        SoundEffectID.PRAYER_ACTIVATE_PROTECT_FROM_MELEE,
-        SoundEffectID.PRAYER_ACTIVATE_EAGLE_EYE,
-        SoundEffectID.PRAYER_ACTIVATE_DEADEYE,
-        SoundEffectID.PRAYER_ACTIVATE_MYSTIC_MIGHT,
-        SoundEffectID.PRAYER_ACTIVATE_MYSTIC_VIGOUR,
-        SoundEffectID.PRAYER_ACTIVATE_RETRIBUTION,
-        SoundEffectID.PRAYER_ACTIVATE_REDEMPTION,
-        SoundEffectID.PRAYER_ACTIVATE_SMITE,
-        SoundEffectID.PRAYER_ACTIVATE_CHIVALRY,
-        SoundEffectID.PRAYER_ACTIVATE_PIETY,
-        SoundEffectID.PRAYER_DEACTIVE_VWOOP,
-        SoundEffectID.PRAYER_DEPLETE_TWINKLE,
+        SoundEffectID.THICK_SKIN,
+        SoundEffectID.STRENGTH_BURST,
+        SoundEffectID.CLARITY,
+        SoundEffectID.SHARP_EYE,
+        SoundEffectID.MYSTIC_WILL,
+        SoundEffectID.ROCK_SKIN,
+        SoundEffectID.SUPERHUMAN_STRENGTH,
+        SoundEffectID.IMPROVED_REFLEXES,
+        SoundEffectID.RAPID_RESTORE,
+        SoundEffectID.RAPID_HEAL,
+        SoundEffectID.PROTECT_ITEMS,
+        SoundEffectID.HAWK_EYE,
+        SoundEffectID.MYSTIC_LORE,
+        SoundEffectID.STEEL_SKIN,
+        SoundEffectID.ULTIMATE_STRENGTH,
+        SoundEffectID.INCREDIBLE_REFLEXES,
+        SoundEffectID.PROTECT_FROM_MAGIC,
+        SoundEffectID.PROTECT_FROM_MISSILES,
+        SoundEffectID.PROTECT_FROM_MELEE,
+        SoundEffectID.EAGLE_EYE,
+        SoundEffectID.RT_DEADEYE_PRAYER_ACTIVATE_10,
+        SoundEffectID.MYSTIC_MIGHT,
+        SoundEffectID.RT_MYSTIC_VIGOUR_ACTIVATE,
+        SoundEffectID.RETRIBUTION,
+        SoundEffectID.REDEMPTION,
+        SoundEffectID.SMITE,
+        SoundEffectID.KR_CHIVALRY,
+        SoundEffectID.KR_PIETY,
+        SoundEffectID.CANCEL_PRAYER,
+        SoundEffectID.PRAYER_DRAIN,
     };
 
     private static final int[] TOWN_CRIER = {
-        SoundEffectID.TOWN_CRIER_BELL_DING,
-        SoundEffectID.TOWN_CRIER_BELL_DONG,
-        SoundEffectID.TOWN_CRIER_SHOUT_SQUEAK,
+        SoundEffectID.TOWN_CRIER_RING_BELL_UP,
+        SoundEffectID.TOWN_CRIER_RING_BELL_DOWN,
+        SoundEffectID.TOWN_CRIER_SCRATCH_HEAD,
     };
 
     private static final int[] TELEPORT = {
-        SoundEffectID.TELEPORT_VWOOP,
-        SoundEffectID.NPC_TELEPORT_WOOSH,
+        SoundEffectID.TELEPORT_ALL,
+        SoundEffectID.SMOKEPUFF,
     };
 
     private static final int[] NONE = new int[0];
