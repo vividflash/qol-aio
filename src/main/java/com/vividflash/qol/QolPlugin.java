@@ -29,7 +29,7 @@ import com.google.inject.Provides;
 import com.vividflash.qol.features.AlchProtectFeature;
 import com.vividflash.qol.features.BirdhouseWithdrawLimitFeature;
 import com.vividflash.qol.features.ChatSpamFilterFeature;
-import com.vividflash.qol.features.ClueReminderFeature;
+import com.vividflash.qol.features.ClueCountFeature;
 import com.vividflash.qol.features.Feature;
 import com.vividflash.qol.features.GiantsFoundryTempFeature;
 import com.vividflash.qol.features.InstanceExitGuardFeature;
@@ -145,7 +145,7 @@ public class QolPlugin extends Plugin
     private RepotFlashFeature repotFlashFeature;
 
     @Inject
-    private ClueReminderFeature clueReminderFeature;
+    private ClueCountFeature clueCountFeature;
 
     @Inject
     private WorldhopImplingFeature worldhopImplingFeature;
@@ -177,7 +177,7 @@ public class QolPlugin extends Plugin
         features.add(takeBeforeAttackFeature);
         features.add(potionRedrinkGuardFeature);
         features.add(repotFlashFeature);
-        features.add(clueReminderFeature);
+        features.add(clueCountFeature);
         features.add(worldhopImplingFeature);
         features.add(portTaskAttackFilterFeature);
         features.forEach(Feature::startUp);

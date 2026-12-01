@@ -143,12 +143,12 @@ public interface QolConfig extends Config
     String menuSwapsSection = "menuSwapsSection";
 
     @ConfigSection(
-        name = "Reminders",
-        description = "",
+        name = "Clues",
+        description = "Clue counts per tier, beginner to master, scrolls and scroll boxes, bank included.",
         position = 160,
         closedByDefault = true
     )
-    String remindersSection = "remindersSection";
+    String cluesSection = "cluesSection";
 
     @ConfigSection(
         name = "Sailing",
@@ -1010,26 +1010,98 @@ public interface QolConfig extends Config
     }
 
     @ConfigItem(
-        keyName = "clueReminder",
-        name = "Clue held-count reminder",
-        description = "One chat reminder per clue tier.",
-        section = remindersSection,
+        keyName = "clueDisplay",
+        name = "Display",
+        description = "Info boxes: one per tier.",
+        section = cluesSection,
+        position = 5
+    )
+    default ClueDisplay clueDisplay()
+    {
+        return ClueDisplay.OVERLAY;
+    }
+
+    @ConfigItem(
+        keyName = "clueBeginner",
+        name = "Beginner",
+        description = "",
+        section = cluesSection,
         position = 10
     )
-    default boolean clueReminder()
+    default boolean clueBeginner()
     {
         return true;
     }
 
     @ConfigItem(
-        keyName = "clueReminderThreshold",
-        name = "Reminder threshold",
-        description = "Clues of one tier, scroll boxes and bank included.",
-        section = remindersSection,
+        keyName = "clueEasy",
+        name = "Easy",
+        description = "",
+        section = cluesSection,
         position = 20
     )
+    default boolean clueEasy()
+    {
+        return true;
+    }
+
+    @ConfigItem(
+        keyName = "clueMedium",
+        name = "Medium",
+        description = "",
+        section = cluesSection,
+        position = 30
+    )
+    default boolean clueMedium()
+    {
+        return true;
+    }
+
+    @ConfigItem(
+        keyName = "clueHard",
+        name = "Hard",
+        description = "",
+        section = cluesSection,
+        position = 40
+    )
+    default boolean clueHard()
+    {
+        return true;
+    }
+
+    @ConfigItem(
+        keyName = "clueElite",
+        name = "Elite",
+        description = "",
+        section = cluesSection,
+        position = 50
+    )
+    default boolean clueElite()
+    {
+        return true;
+    }
+
+    @ConfigItem(
+        keyName = "clueMaster",
+        name = "Master",
+        description = "",
+        section = cluesSection,
+        position = 60
+    )
+    default boolean clueMaster()
+    {
+        return true;
+    }
+
+    @ConfigItem(
+        keyName = "clueRedThreshold",
+        name = "Red threshold",
+        description = "A tier's count turns red at this many.",
+        section = cluesSection,
+        position = 70
+    )
     @Range(min = 2, max = 5)
-    default int clueReminderThreshold()
+    default int clueRedThreshold()
     {
         return 2;
     }

@@ -226,16 +226,21 @@ sections, and each feature has its own toggle.
 - **Ground-item exclusions**: items whose `Take` does not trigger the swap.
   Default `Bones`, which matches plain Bones only.
 
-**Reminders**
+**Clues**
 
-- **Clue held-count reminder**: posts a chat message once per clue tier
-  (beginner to master) when you hold at least **Reminder threshold** clues
-  of that tier. Clue scrolls count 1 each, scroll boxes by stack size, from
-  the inventory and the bank (the bank as last seen while open). It re-arms
-  when the count drops below the threshold, once the bank has been opened
-  since login.
-  Default on.
-- **Reminder threshold**: default `2` (range 2 to 5).
+An overlay panel with a clue scroll icon and how many clues of each tier you
+have, in the order beginner, easy, medium, hard, elite, master, for example
+`1|0|4|1|0|1`. Clue scrolls count 1 each, scroll boxes by stack size, from
+the inventory and the bank. The bank is counted while open and remembered
+across logouts per account. The panel hides while every shown tier is 0.
+
+- **Display**: `Overlay` shows the panel; `Info boxes` shows one info box per
+  tier instead, with that tier's scroll box icon and total (shown at 1 or
+  more), and the inventory and bank split on hover. Default `Overlay`.
+- **Beginner**, **Easy**, **Medium**, **Hard**, **Elite**, **Master**: show
+  that tier in the panel or as an info box. Default on.
+- **Red threshold**: a tier's count turns red at this many. Default `2`
+  (range 2 to 5).
 
 **Sailing**
 
