@@ -68,6 +68,8 @@ public class NoEmptyPotionFeature implements Feature
     private boolean potionCarried;
     private volatile boolean inventoryLoaded;
     private volatile boolean enabled;
+    // Last logged count of removed Empty entries, so the line logs on change only.
+    private int lastRemoved;
 
     @Override
     public void startUp()
@@ -75,7 +77,10 @@ public class NoEmptyPotionFeature implements Feature
         inventoryLoaded = false;
         enabled = config.noEmptyPotion();
         eventBus.register(this);
-        log.debug("[potion] [config] enabled={}", enabled);
+        if (log.isDebugEnabled())
+        {
+            log.debug("[potion] [config] enabled={}", enabled);
+        }
     }
 
     @Override
@@ -95,6 +100,10 @@ public class NoEmptyPotionFeature implements Feature
             {
                 // Inventory changes were skipped while off; onClientTick reloads.
                 inventoryLoaded = false;
+                if (log.isDebugEnabled())
+                {
+                    log.debug("[potion] re-enabled, inventory reload on next client tick");
+                }
             }
         }
     }
@@ -132,11 +141,21 @@ public class NoEmptyPotionFeature implements Feature
 
         Menu menu = client.getMenu();
         MenuEntry[] entries = menu.getMenuEntries();
+        int removed = 0;
         for (int i = entries.length - 1; i >= 0; i--)
         {
             if (isEmptyPotionOption(entries[i]))
             {
                 menu.removeMenuEntry(entries[i]);
+                removed++;
+            }
+        }
+        if (removed != lastRemoved)
+        {
+            lastRemoved = removed;
+            if (log.isDebugEnabled())
+            {
+                log.debug("[potion] removed {} Empty entries", removed);
             }
         }
     }
@@ -156,14 +175,14 @@ public class NoEmptyPotionFeature implements Feature
                 && DOSE_PATTERN.matcher(client.getItemDefinition(item.getId()).getName()).matches())
             {
                 potionCarried = true;
-                if (!wasCarried)
+                if (!wasCarried && log.isDebugEnabled())
                 {
                     log.debug("[potion] dosed potion now in inventory, Empty option will be removed");
                 }
                 return;
             }
         }
-        if (wasCarried)
+        if (wasCarried && log.isDebugEnabled())
         {
             log.debug("[potion] no dosed potion left in inventory, filter idle");
         }

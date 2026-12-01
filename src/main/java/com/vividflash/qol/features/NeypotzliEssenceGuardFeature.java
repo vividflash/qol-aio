@@ -172,6 +172,11 @@ public class NeypotzliEssenceGuardFeature implements Feature
                 client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", "[Neypotzli] " + essence + " sulphurous essence would fizzle away if you left now.", null);
             }
         }
+        else if (SPELL_CAST_OPTION.equalsIgnoreCase(option) && event.getMenuTarget().contains("->")
+            && log.isDebugEnabled())
+        {
+            log.debug("[neypotzli] allowed use-on cast target={}", Text.removeTags(event.getMenuTarget()));
+        }
     }
 
     // Tablets are named after their destination (e.g. "Varrock teleport",

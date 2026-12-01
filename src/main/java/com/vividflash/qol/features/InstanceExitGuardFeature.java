@@ -389,7 +389,10 @@ public class InstanceExitGuardFeature implements Feature
         if (sunkCount != lastSunk)
         {
             lastSunk = sunkCount;
-            log.debug("[exit] sank {} leave entries below anchor index {}", sunkCount, anchor);
+            if (log.isDebugEnabled())
+            {
+                log.debug("[exit] sank {} leave entries below anchor index {}", sunkCount, anchor);
+            }
         }
     }
 
@@ -467,7 +470,7 @@ public class InstanceExitGuardFeature implements Feature
             boolean was = valuableLoot;
             valuableLoot = scanValuableLoot();
             valuableLootDirty = false;
-            if (was != valuableLoot)
+            if (was != valuableLoot && log.isDebugEnabled())
             {
                 log.debug("[exit] valuable loot on floor changed: {} (tiles={})", valuableLoot, groundItems.size());
             }

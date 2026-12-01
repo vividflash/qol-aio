@@ -26,6 +26,7 @@ package com.vividflash.qol.features;
 
 import com.vividflash.qol.QolConfig;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
@@ -107,6 +108,10 @@ public class ChatSpamFilterFeature implements Feature
         else if ("chatSpamFilterPhrases".equals(event.getKey()))
         {
             phrases = parsePhrases(config.chatSpamFilterPhrases());
+            if (log.isDebugEnabled())
+            {
+                log.debug("[chatspam] phrases changed: {}", Arrays.toString(phrases));
+            }
         }
     }
 
@@ -155,7 +160,11 @@ public class ChatSpamFilterFeature implements Feature
 
         if (blocked)
         {
-            log.debug("[chatspam] blocked game message: {}", message);
+            if (log.isDebugEnabled())
+            {
+                log.debug("[chatspam] blocked game message: {}", message);
+            }
+
             intStack[intStackSize - 3] = 0;
         }
     }

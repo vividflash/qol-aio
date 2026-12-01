@@ -328,7 +328,10 @@ public class BirdhouseWithdrawLimitFeature implements Feature
         if (requested > remaining)
         {
             event.consume();
-            log.debug("[birdhouse] blocked oversized withdraw of {} option={} current={} limit={}", label, event.getMenuOption(), current, limit);
+            if (log.isDebugEnabled())
+            {
+                log.debug("[birdhouse] blocked oversized withdraw of {} option={} current={} limit={}", label, event.getMenuOption(), current, limit);
+            }
             if (config.showBlockMessages())
             {
                 client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", "[WL: Fossil Island] Only " + remaining + " more " + label + " allowed.", null);
@@ -342,7 +345,11 @@ public class BirdhouseWithdrawLimitFeature implements Feature
         {
             requested = remaining;
         }
-        log.debug("[birdhouse] allowed withdraw of {} option={} current={} limit={} counted={}", label, event.getMenuOption(), current, limit, requested);
+        if (log.isDebugEnabled())
+        {
+            log.debug("[birdhouse] allowed withdraw of {} option={} current={} limit={} counted={}", label, event.getMenuOption(), current, limit, requested);
+        }
+
         trackedCounts.merge(countedId, requested, Integer::sum);
     }
 }

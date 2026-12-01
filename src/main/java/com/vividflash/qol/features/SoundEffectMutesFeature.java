@@ -131,6 +131,8 @@ public class SoundEffectMutesFeature implements Feature
     private volatile int[] muted = NONE;
     private volatile boolean othersOnly;
     private volatile boolean wildernessExempt;
+    // Last logged verdict, so repeats of the same sound log once.
+    private String lastSoundVerdict;
 
     @Inject
     private Client client;
@@ -173,18 +175,51 @@ public class SoundEffectMutesFeature implements Feature
     @Subscribe
     public void onSoundEffectPlayed(SoundEffectPlayed event)
     {
-        if (isMuted(event.getSoundId()) && shouldMute(event.getSource()))
+        if (isMuted(event.getSoundId()))
         {
-            event.consume();
+            boolean mute = shouldMute(event.getSource());
+            if (mute)
+            {
+                event.consume();
+            }
+            if (log.isDebugEnabled())
+            {
+                logVerdict(event.getSoundId(), mute, event.getSource());
+            }
         }
     }
 
     @Subscribe
     public void onAreaSoundEffectPlayed(AreaSoundEffectPlayed event)
     {
-        if (isMuted(event.getSoundId()) && shouldMute(event.getSource()))
+        if (isMuted(event.getSoundId()))
         {
-            event.consume();
+            boolean mute = shouldMute(event.getSource());
+            if (mute)
+            {
+                event.consume();
+            }
+            if (log.isDebugEnabled())
+            {
+                logVerdict(event.getSoundId(), mute, event.getSource());
+            }
+        }
+    }
+
+    private void logVerdict(int soundId, boolean mute, Actor source)
+    {
+        String kind = source == null ? "none"
+            : source == client.getLocalPlayer() ? "own"
+            : source instanceof Player ? "other"
+            : "npc";
+        String verdict = soundId + (mute ? " consumed source=" : " kept source=") + kind;
+        if (!verdict.equals(lastSoundVerdict))
+        {
+            lastSoundVerdict = verdict;
+            if (log.isDebugEnabled())
+            {
+                log.debug("[mutes] sound {}", verdict);
+            }
         }
     }
 
@@ -245,7 +280,10 @@ public class SoundEffectMutesFeature implements Feature
         }
         Arrays.sort(ids);
         muted = ids;
-        log.debug("[mutes] muted sound set rebuilt: {} ids", ids.length);
+        if (log.isDebugEnabled())
+        {
+            log.debug("[mutes] muted sound set rebuilt: {} ids", ids.length);
+        }
     }
 
     private static int[] add(int[] ids, int[] more)

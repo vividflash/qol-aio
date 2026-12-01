@@ -87,6 +87,11 @@ public class NoUseFarmProduceOnMiscFeature implements Feature
     private int ruleItemId = -1;
     private int itemRule;
 
+    // Selection last logged, and the removed targets of this pass, for the debug lines only.
+    private int loggedWidgetId = -1;
+    private int loggedItemId = -1;
+    private final StringBuilder removedTargets = new StringBuilder();
+
     @Inject
     private Client client;
 
@@ -149,11 +154,20 @@ public class NoUseFarmProduceOnMiscFeature implements Feature
 
         Menu menu = client.getMenu();
         MenuEntry[] entries = menu.getMenuEntries();
+        boolean debug = log.isDebugEnabled();
+        if (debug)
+        {
+            removedTargets.setLength(0);
+        }
         int removedCount = 0;
         for (int i = entries.length - 1; i >= 0; i--)
         {
             if (isBlockedTarget(entries[i], rule))
             {
+                if (debug)
+                {
+                    removedTargets.append(removedTargets.length() == 0 ? "" : ", ").append(entries[i].getTarget());
+                }
                 menu.removeMenuEntry(entries[i]);
                 removedCount++;
             }
@@ -163,7 +177,11 @@ public class NoUseFarmProduceOnMiscFeature implements Feature
         if (removed != entriesHidden)
         {
             entriesHidden = removed;
-            log.debug("[farmuse] use-on-patch entries hidden={} removedEntries={}", removed, removedCount);
+            if (debug)
+            {
+                log.debug("[farmuse] use-on-patch entries hidden={} removedEntries={} targets=[{}]",
+                    removed, removedCount, Text.removeTags(removedTargets.toString()));
+            }
         }
     }
 
@@ -172,6 +190,24 @@ public class NoUseFarmProduceOnMiscFeature implements Feature
     private int selectedItemRule()
     {
         Widget selected = client.getSelectedWidget();
+        int rule = ruleFor(selected);
+        if (log.isDebugEnabled())
+        {
+            int widgetId = selected != null ? selected.getId() : -1;
+            int itemId = selected != null ? selected.getItemId() : -1;
+            if (widgetId != loggedWidgetId || itemId != loggedItemId)
+            {
+                loggedWidgetId = widgetId;
+                loggedItemId = itemId;
+                log.debug("[farmuse] selection widget={} item={} rule={}", widgetId, itemId,
+                    rule == RULE_SAPLING ? "SAPLING" : rule == RULE_PRODUCE ? "PRODUCE" : "NONE");
+            }
+        }
+        return rule;
+    }
+
+    private int ruleFor(Widget selected)
+    {
         if (selected == null || selected.getId() != InterfaceID.Inventory.ITEMS)
         {
             return RULE_NONE;

@@ -103,7 +103,10 @@ public class WorldhopImplingFeature implements Feature
         if (impling != null)
         {
             event.consume();
-            log.debug("[impling] world-hop blocked: impling={} option={}", impling.getName(), event.getMenuOption());
+            if (log.isDebugEnabled())
+            {
+                log.debug("[impling] world-hop blocked: impling={} option={}", impling.getName(), event.getMenuOption());
+            }
             if (config.showBlockMessages())
             {
                 client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",

@@ -166,6 +166,9 @@ public class RepotFlashFeature implements Feature
     // changes, read by the overlays every frame.
     private final int[] flashIds = new int[INVENTORY_SIZE];
     private int flashCount;
+    // Flash set last logged, so the per-tick rebuild logs only on change.
+    private int lastFlashCount;
+    private int lastFlashActive;
 
     @Override
     public void startUp()
@@ -177,6 +180,8 @@ public class RepotFlashFeature implements Feature
         loadConfig();
         trackedPoisonMode = poisonMode;
         inventoryLoaded = false;
+        lastFlashCount = 0;
+        lastFlashActive = 0;
         if (log.isDebugEnabled())
         {
             log.debug("[config] antifire={} superAntifire={} poisonMode={} overload={} menaphite={} absorption={}"
@@ -260,7 +265,10 @@ public class RepotFlashFeature implements Feature
             case HOPPING:
                 // Varps resync on login; drop stale state so an old expiry
                 // can't keep the grace-period flash alive across a hop.
-                log.debug("[repot] effect state reset on {}", event.getGameState());
+                if (log.isDebugEnabled())
+                {
+                    log.debug("[repot] effect state reset on {}", event.getGameState());
+                }
                 for (EffectState state : states.values())
                 {
                     state.active = false;
@@ -285,6 +293,11 @@ public class RepotFlashFeature implements Feature
         }
 
         loadConfig();
+        if (log.isDebugEnabled())
+        {
+            log.debug("[repot] flash look style={} intervalMs={} color1={} color2={}",
+                style, flashIntervalMs, color1, color2);
+        }
         // Recompute on the client thread so a toggle, threshold or poison mode change shows at
         // once instead of on the next tick.
         clientThread.invoke(() ->
@@ -405,7 +418,7 @@ public class RepotFlashFeature implements Feature
             carriedCount++;
             carriedMatchAll |= matches;
         }
-        if (carriedCount != previousCount || carriedMatchAll != previousMatches)
+        if ((carriedCount != previousCount || carriedMatchAll != previousMatches) && log.isDebugEnabled())
         {
             log.debug("[repot] inventory scanned: {} distinct repot targets, matchBits={}",
                 carriedCount, carriedMatchAll);
@@ -416,10 +429,26 @@ public class RepotFlashFeature implements Feature
     // only runs while an absorption potion is.
     private void updateFlash()
     {
+        int active = rebuildFlash();
+        if (flashCount != lastFlashCount || active != lastFlashActive)
+        {
+            lastFlashCount = flashCount;
+            lastFlashActive = active;
+            if (log.isDebugEnabled())
+            {
+                log.debug("[repot] flash set changed: count={} active={} ids={}",
+                    flashCount, active, Arrays.toString(Arrays.copyOf(flashIds, flashCount)));
+            }
+        }
+    }
+
+    // Fills flashIds and returns the active match bits, 0 when nothing flashes.
+    private int rebuildFlash()
+    {
         flashCount = 0;
         if (carriedMatchAll == 0)
         {
-            return;
+            return 0;
         }
 
         int active = 0;
@@ -449,7 +478,7 @@ public class RepotFlashFeature implements Feature
         }
         if (active == 0)
         {
-            return;
+            return 0;
         }
 
         for (int i = 0; i < carriedCount; i++)
@@ -459,6 +488,7 @@ public class RepotFlashFeature implements Feature
                 flashIds[flashCount++] = carriedIds[i];
             }
         }
+        return active;
     }
 
     private static int indexOf(int[] ids, int count, int id)
@@ -497,13 +527,16 @@ public class RepotFlashFeature implements Feature
         }
         if (pulsesLeft > 0)
         {
-            if (!state.active)
+            if (log.isDebugEnabled())
             {
-                log.debug("[repot] {} became active: pulsesLeft={}", effect, pulsesLeft);
-            }
-            else if (pulsesLeft <= 1 && state.pulsesLeft > 1)
-            {
-                log.debug("[repot] {} entered final pulse, flash window open", effect);
+                if (!state.active)
+                {
+                    log.debug("[repot] {} became active: pulsesLeft={}", effect, pulsesLeft);
+                }
+                else if (pulsesLeft <= 1 && state.pulsesLeft > 1)
+                {
+                    log.debug("[repot] {} entered final pulse, flash window open", effect);
+                }
             }
             state.pulsesLeft = pulsesLeft;
             state.active = true;

@@ -79,7 +79,10 @@ public class UseOnPlayerGuardFeature implements Feature
     {
         reload();
         eventBus.register(this);
-        log.debug("[useplayer] [config] enabled={} whitelist={}", enabled, whitelist.size());
+        if (log.isDebugEnabled())
+        {
+            log.debug("[useplayer] [config] enabled={} whitelist={}", enabled, whitelist.size());
+        }
     }
 
     @Override
@@ -139,7 +142,7 @@ public class UseOnPlayerGuardFeature implements Feature
         if (removed != lastRemoved)
         {
             lastRemoved = removed;
-            if (removed > 0)
+            if (removed > 0 && log.isDebugEnabled())
             {
                 log.debug("[useplayer] removed {} use-on-player entries for item {}", removed, selectedItemId);
             }
@@ -170,6 +173,11 @@ public class UseOnPlayerGuardFeature implements Feature
             ItemComposition item = client.getItemDefinition(itemId);
             whitelistHit = item != null && whitelist.contains(item.getName().toLowerCase(Locale.ROOT));
             whitelistItemId = itemId;
+            if (log.isDebugEnabled())
+            {
+                log.debug("[useplayer] selected item {} ({}) whitelisted={}",
+                    itemId, item != null ? item.getName() : null, whitelistHit);
+            }
         }
         return whitelistHit;
     }

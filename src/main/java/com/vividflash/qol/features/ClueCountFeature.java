@@ -112,6 +112,8 @@ public class ClueCountFeature implements Feature
     private final StringBuilder tagged = new StringBuilder();
     private final StringBuilder plain = new StringBuilder();
     private int threshold;
+    // Bit per tier at or above the red threshold, last logged; -1 until the first refresh logs.
+    private int lastRedMask = -1;
     private boolean profileLoaded;
     private boolean bankDirty;
     // A deposit or withdrawal changes the inventory and the bank in two events; refreshing at tick
@@ -155,6 +157,7 @@ public class ClueCountFeature implements Feature
     public void startUp()
     {
         readConfig();
+        lastRedMask = -1;
         active = true;
         eventBus.register(this);
         clientThread.invoke(() ->
@@ -414,6 +417,10 @@ public class ClueCountFeature implements Feature
 
     private void refresh()
     {
+        if (log.isDebugEnabled())
+        {
+            logRedTiers();
+        }
         if (activeDisplay == ClueDisplay.INFO_BOXES)
         {
             refreshBoxes();
@@ -422,6 +429,33 @@ public class ClueCountFeature implements Feature
         {
             refreshPanel();
         }
+    }
+
+    // Logs the enabled tiers whose total is at or above the red threshold, when that set changes.
+    private void logRedTiers()
+    {
+        int mask = 0;
+        for (int i = 0; i < TIERS.length; i++)
+        {
+            if (enabled[i] && invCounts[i] + bankCounts[i] >= threshold)
+            {
+                mask |= 1 << i;
+            }
+        }
+        if (mask == lastRedMask)
+        {
+            return;
+        }
+        lastRedMask = mask;
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < TIERS.length; i++)
+        {
+            if ((mask & (1 << i)) != 0)
+            {
+                sb.append(sb.length() == 0 ? "" : ",").append(TIERS[i]);
+            }
+        }
+        log.debug("[clue] red tiers=[{}]", sb);
     }
 
     // Shows, updates or hides the panel to match the enabled tiers' totals. Runs on the client

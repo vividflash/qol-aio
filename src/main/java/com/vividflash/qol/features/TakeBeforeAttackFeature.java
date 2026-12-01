@@ -155,7 +155,10 @@ public class TakeBeforeAttackFeature implements Feature
         if (!attackMoved)
         {
             attackMoved = true;
-            log.debug("[takefirst] moved {} Attack entries below Walk here, menuSize={}", attackCount, entries.length);
+            if (log.isDebugEnabled())
+            {
+                log.debug("[takefirst] moved {} Attack entries below Walk here, menuSize={}", attackCount, entries.length);
+            }
         }
         menu.setMenuEntries(entries);
     }

@@ -185,7 +185,10 @@ public class PickpocketGuardFeature implements Feature
     private void block(MenuOptionClicked event, String message)
     {
         event.consume();
-        log.debug("[pickpocket] blocked click: {}", message);
+        if (log.isDebugEnabled())
+        {
+            log.debug("[pickpocket] blocked click: {}", message);
+        }
         if (config.showBlockMessages())
         {
             client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", "[Safety] " + message, null);

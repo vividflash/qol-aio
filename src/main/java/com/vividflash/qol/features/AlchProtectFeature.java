@@ -183,7 +183,10 @@ public class AlchProtectFeature implements Feature
         {
             clientThread.invoke(() ->
             {
-                log.debug("[alch] feature switched off, releasing {} hidden slots", hiddenItems.size());
+                if (log.isDebugEnabled())
+                {
+                    log.debug("[alch] feature switched off, releasing {} hidden slots", hiddenItems.size());
+                }
                 mode = AlchMode.NONE;
                 showHidden();
             });
@@ -201,6 +204,10 @@ public class AlchProtectFeature implements Feature
         // A spell selection does not survive logout or a hop.
         else if (event.getGameState() == GameState.LOGIN_SCREEN || event.getGameState() == GameState.HOPPING)
         {
+            if ((mode != AlchMode.NONE || !hiddenItems.isEmpty()) && log.isDebugEnabled())
+            {
+                log.debug("[alch] {}: selection dropped, releasing {} hidden slots", event.getGameState(), hiddenItems.size());
+            }
             mode = AlchMode.NONE;
             hidePending = false;
             showHidden();
@@ -226,7 +233,7 @@ public class AlchProtectFeature implements Feature
         if (option.contains("Cast") && !targetText.contains("->")
             && (targetText.contains(LOW_ALCHEMY_SPELL) || targetText.contains(HIGH_ALCHEMY_SPELL)))
         {
-            if (mode != AlchMode.SPELL)
+            if (mode != AlchMode.SPELL && log.isDebugEnabled())
             {
                 log.debug("[alch] alch spell selected, protecting items: target={}", targetText);
             }
@@ -235,7 +242,10 @@ public class AlchProtectFeature implements Feature
         else if (mode == AlchMode.SPELL)
         {
             // Any other click ends a pending spell-alch selection: the cast on an item or a cancel.
-            log.debug("[alch] spell selection ended by click: option={} target={}", option, targetText);
+            if (log.isDebugEnabled())
+            {
+                log.debug("[alch] spell selection ended by click: option={} target={}", option, targetText);
+            }
             mode = AlchMode.NONE;
             showHidden();
         }
@@ -266,7 +276,10 @@ public class AlchProtectFeature implements Feature
     {
         if (event.getGroupId() == InterfaceID.LUMBRIDGE_ALCHEMY && enabled)
         {
-            log.debug("[alch] explorer's ring alchemy interface opened, protecting items");
+            if (log.isDebugEnabled())
+            {
+                log.debug("[alch] explorer's ring alchemy interface opened, protecting items");
+            }
             mode = AlchMode.RING;
             hideItems();
         }
@@ -332,6 +345,10 @@ public class AlchProtectFeature implements Feature
             wasDragging = false;
             if (isAlching())
             {
+                if (log.isDebugEnabled())
+                {
+                    log.debug("[alch] drag ended while alching, re-hiding");
+                }
                 showHidden();
                 hideItems();
             }
@@ -379,6 +396,7 @@ public class AlchProtectFeature implements Feature
         // Every inventory redraw un-hides the slots, so this pass reruns per redraw. Re-hiding a slot
         // already in hiddenItems leaves the set as it was; only a grown set is a new decision to log.
         int hiddenBefore = hiddenItems.size();
+        StringBuilder newIds = log.isDebugEnabled() ? new StringBuilder() : null;
         for (Widget item : items)
         {
             if (item.isHidden() || item.getItemId() <= 0)
@@ -388,12 +406,15 @@ public class AlchProtectFeature implements Feature
             if (shouldProtect(item.getItemId()))
             {
                 item.setHidden(true);
-                hiddenItems.add(item);
+                if (hiddenItems.add(item) && newIds != null)
+                {
+                    newIds.append(newIds.length() == 0 ? "" : ",").append(item.getItemId());
+                }
             }
         }
-        if (hiddenItems.size() > hiddenBefore)
+        if (log.isDebugEnabled() && newIds != null && hiddenItems.size() > hiddenBefore)
         {
-            log.debug("[alch] hid {} protected items, mode={}", hiddenItems.size(), mode);
+            log.debug("[alch] hid {} protected items, mode={} new ids=[{}]", hiddenItems.size(), mode, newIds);
         }
     }
 
@@ -475,7 +496,10 @@ public class AlchProtectFeature implements Feature
         {
             // Cache not ready or layout changed: leave collection-log protection
             // inactive rather than crashing the feature. Retried on next login.
-            log.debug("[alch] collection log cache walk failed", ex);
+            if (log.isDebugEnabled())
+            {
+                log.debug("[alch] collection log cache walk failed", ex);
+            }
             return;
         }
         if (ids.isEmpty())
@@ -485,7 +509,10 @@ public class AlchProtectFeature implements Feature
             return;
         }
         collectionLogItemIds = ids;
-        log.debug("[alch] collection log cache built: {} item ids", ids.size());
+        if (log.isDebugEnabled())
+        {
+            log.debug("[alch] collection log cache built: {} item ids", ids.size());
+        }
     }
 
     private void showHidden()

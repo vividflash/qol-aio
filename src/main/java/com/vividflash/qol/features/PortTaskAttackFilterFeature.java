@@ -108,7 +108,10 @@ public class PortTaskAttackFilterFeature implements Feature
     public void startUp()
     {
         enabled = config.sailingAttackFilter();
-        log.debug("[config] porttask enabled={}", enabled);
+        if (log.isDebugEnabled())
+        {
+            log.debug("[config] porttask enabled={}", enabled);
+        }
         eventBus.register(this);
     }
 
@@ -219,7 +222,10 @@ public class PortTaskAttackFilterFeature implements Feature
         {
             if (removed != lastRemoved)
             {
-                log.debug("[porttask] removed {} Attack entries on untargeted bounty monsters", removed);
+                if (log.isDebugEnabled())
+                {
+                    log.debug("[porttask] removed {} Attack entries on untargeted bounty monsters", removed);
+                }
                 lastRemoved = removed;
             }
         }
@@ -247,7 +253,10 @@ public class PortTaskAttackFilterFeature implements Feature
         List<Integer> rows = client.getDBTableRows(DBTableID.PortTask.ID);
         if (rows == null)
         {
-            log.debug("[porttask] PortTask DB table rows unavailable, nothing will be filtered");
+            if (log.isDebugEnabled())
+            {
+                log.debug("[porttask] PortTask DB table rows unavailable, nothing will be filtered");
+            }
             return;
         }
 
@@ -272,7 +281,10 @@ public class PortTaskAttackFilterFeature implements Feature
         }
         // An empty read is retried on the next boat tick.
         tableCached = !allTargetNpcIds.isEmpty();
-        log.debug("[porttask] table cached: {} tasks with targets, {} target npc ids", targetsByTaskId.size(), allTargetNpcIds.size());
+        if (log.isDebugEnabled())
+        {
+            log.debug("[porttask] table cached: {} tasks with targets, {} target npc ids", targetsByTaskId.size(), allTargetNpcIds.size());
+        }
     }
 
     // First integer in a column, or null when the column is missing or not an int.
@@ -325,7 +337,10 @@ public class PortTaskAttackFilterFeature implements Feature
                 activeTargetNpcIds.addAll(targets);
             }
         }
-        log.debug("[porttask] active task targets refreshed: {} npc ids", activeTargetNpcIds.size());
+        if (log.isDebugEnabled())
+        {
+            log.debug("[porttask] active task targets refreshed: {} npc ids", activeTargetNpcIds.size());
+        }
     }
 
     private boolean isUntargetedBountyAttack(MenuEntry entry)

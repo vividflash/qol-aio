@@ -102,7 +102,10 @@ public class QuestIngredientProtectionFeature implements Feature
     public void startUp()
     {
         enabled = config.questFoodGuard();
-        log.debug("[questfood] [config] enabled={} guardedItems={}", enabled, QUEST_FOOD_ITEMS.size());
+        if (log.isDebugEnabled())
+        {
+            log.debug("[questfood] [config] enabled={} guardedItems={}", enabled, QUEST_FOOD_ITEMS.size());
+        }
         inventoryLoaded = false;
         eventBus.register(this);
     }
@@ -176,7 +179,10 @@ public class QuestIngredientProtectionFeature implements Feature
         if (removed != consumeHidden)
         {
             consumeHidden = removed;
-            log.debug("[questfood] eat/drink option hidden={} removedEntries={}", removed, removedCount);
+            if (log.isDebugEnabled())
+            {
+                log.debug("[questfood] eat/drink option hidden={} removedEntries={}", removed, removedCount);
+            }
         }
     }
 

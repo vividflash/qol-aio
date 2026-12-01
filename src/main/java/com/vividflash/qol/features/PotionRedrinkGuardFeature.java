@@ -76,7 +76,10 @@ public class PotionRedrinkGuardFeature implements Feature
     public void startUp()
     {
         loadConfig();
-        log.debug("[redrink] [config] enabled={} threshold={}", enabled, threshold);
+        if (log.isDebugEnabled())
+        {
+            log.debug("[redrink] [config] enabled={} threshold={}", enabled, threshold);
+        }
         inventoryLoaded = false;
         eventBus.register(this);
     }
@@ -155,7 +158,10 @@ public class PotionRedrinkGuardFeature implements Feature
         if (removed != drinkHidden)
         {
             drinkHidden = removed;
-            log.debug("[redrink] drink option hidden={} removedEntries={}", removed, removedCount);
+            if (log.isDebugEnabled())
+            {
+                log.debug("[redrink] drink option hidden={} removedEntries={}", removed, removedCount);
+            }
         }
     }
 

@@ -254,6 +254,11 @@ public class SpellIngredientGuardFeature implements Feature
                     block(event, "WL: Superglass Make", "Need exactly " + sandAmount + " sand + "
                         + seaweedAmount + " seaweed (have " + sand + "/" + seaweed + ").");
                 }
+                else if (log.isDebugEnabled())
+                {
+                    log.debug("[spellguard] allowed Superglass Make: have {}/{} (noted sand={} seaweed={} not counted)",
+                        sand, seaweed, notedSand, notedSeaweed);
+                }
             }
             return;
         }
@@ -344,7 +349,10 @@ public class SpellIngredientGuardFeature implements Feature
     private void block(MenuOptionClicked event, String prefix, String message)
     {
         event.consume();
-        log.debug("[spellguard] blocked click ({}): {}", prefix, message);
+        if (log.isDebugEnabled())
+        {
+            log.debug("[spellguard] blocked click ({}): {}", prefix, message);
+        }
         if (config.showBlockMessages())
         {
             client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", "[" + prefix + "] " + message, null);
@@ -354,7 +362,10 @@ public class SpellIngredientGuardFeature implements Feature
     private void blockWithdraw(MenuOptionClicked event, String message)
     {
         event.consume();
-        log.debug("[spellguard] blocked withdraw: {}", message);
+        if (log.isDebugEnabled())
+        {
+            log.debug("[spellguard] blocked withdraw: {}", message);
+        }
         if (config.showBlockMessages())
         {
             client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", "[WL: Superglass Make] " + message, null);

@@ -150,6 +150,11 @@ public class NotedItemUseProtectionFeature implements Feature
         if (QolConfig.GROUP.equals(event.getGroup()) && event.getKey().startsWith("easyUnnote"))
         {
             reload();
+            if (log.isDebugEnabled())
+            {
+                log.debug("[noted] config reloaded enabled={} geBooths={} tables={} customNames={}",
+                    enabled, geBoothsEnabled, tablesEnabled, customNames.size());
+            }
         }
     }
 
@@ -178,6 +183,10 @@ public class NotedItemUseProtectionFeature implements Feature
         {
             itemEligible = isEligibleItem(client.getItemDefinition(itemId));
             eligibleItemId = itemId;
+            if (log.isDebugEnabled())
+            {
+                log.debug("[noted] selected item {} eligible={}", itemId, itemEligible);
+            }
         }
         if (!itemEligible)
         {
@@ -196,11 +205,11 @@ public class NotedItemUseProtectionFeature implements Feature
             }
         }
 
-        if (removed > 0 && removed != lastRemoved)
+        if (removed != lastRemoved)
         {
             if (log.isDebugEnabled())
             {
-                log.debug("[noted] stripped {} menu entries for noted item {} ({} kept)", removed, itemId, entries.length - removed);
+                log.debug("[noted] stripped {} kept {} for noted item {}", removed, entries.length - removed, itemId);
             }
             lastRemoved = removed;
         }

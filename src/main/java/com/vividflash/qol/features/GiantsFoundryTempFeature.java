@@ -177,7 +177,12 @@ public class GiantsFoundryTempFeature implements Feature
     {
         if (QolConfig.GROUP.equals(event.getGroup()))
         {
+            boolean was = overworkGuard;
             overworkGuard = config.foundryOverworkGuard();
+            if (overworkGuard != was && log.isDebugEnabled())
+            {
+                log.debug("[foundry] overwork guard={}", overworkGuard);
+            }
         }
     }
 
@@ -198,6 +203,10 @@ public class GiantsFoundryTempFeature implements Feature
             // Leaving the Foundry ends the cycle: a latch kept until the next tick
             // would swallow the next matching click outside the Foundry.
             hudLoaded = false;
+            if (log.isDebugEnabled())
+            {
+                log.debug("[foundry] HUD closed, latch cleared (was armed={})", bonusExpired);
+            }
             resetOverworkTracking();
         }
     }
@@ -218,6 +227,10 @@ public class GiantsFoundryTempFeature implements Feature
         boolean open = isBonusWindowOpen();
         if (open)
         {
+            if (!bonusWindowOpen && log.isDebugEnabled())
+            {
+                log.debug("[foundry] bonus window opened");
+            }
             // A new window is open: clicking inside it is the bonus, not an overwork.
             bonusExpired = false;
         }
@@ -225,7 +238,10 @@ public class GiantsFoundryTempFeature implements Feature
         {
             // The window seen open on an earlier tick has now closed: a repeat station click overworks.
             bonusExpired = true;
-            log.debug("[foundry] bonus window closed, next station click will be blocked");
+            if (log.isDebugEnabled())
+            {
+                log.debug("[foundry] bonus window closed, next station click will be blocked");
+            }
         }
         bonusWindowOpen = open;
     }
@@ -245,6 +261,10 @@ public class GiantsFoundryTempFeature implements Feature
             if (isTemperatureAction(option))
             {
                 // Heating or cooling ends the work cycle, so the next station click starts fresh.
+                if (bonusExpired && log.isDebugEnabled())
+                {
+                    log.debug("[foundry] latch cleared by '{}'", option);
+                }
                 bonusExpired = false;
             }
             return;
@@ -257,7 +277,10 @@ public class GiantsFoundryTempFeature implements Feature
             // click on the same station from being swallowed as well.
             bonusExpired = false;
             event.consume();
-            log.debug("[foundry] consumed '{}' click: bonus window closed (overwork)", option);
+            if (log.isDebugEnabled())
+            {
+                log.debug("[foundry] consumed '{}' click: bonus window closed (overwork)", option);
+            }
             if (config.showBlockMessages())
             {
                 client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",
@@ -299,6 +322,11 @@ public class GiantsFoundryTempFeature implements Feature
         }
 
         // A genuine (non-blocked) action starts a fresh cycle for the overwork tracker.
+        if (log.isDebugEnabled())
+        {
+            log.debug("[foundry] passed '{}' click", option);
+        }
+
         bonusExpired = false;
     }
 

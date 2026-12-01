@@ -127,6 +127,11 @@ public class RequireToolFeature implements Feature
 
     private static final String HARPOON_OPTION = "Harpoon";
     private static final String BIG_NET_OPTION = "Big Net";
+    // Reasons a bare-handed Harpoon entry is kept, compared by identity in the log change test.
+    private static final String KEPT_TEMPOROSS = "TEMPOROSS";
+    private static final String KEPT_LANTERN = "LANTERN";
+    private static final String KEPT_SHARK_LEVELS = "SHARK_LEVELS";
+    private static final String KEPT_LEVELS = "LEVELS";
 
     // Tempoross harpoonfish are catchable with no harpoon at all, so these
     // spots are exempt outright rather than level-gated.
@@ -195,6 +200,10 @@ public class RequireToolFeature implements Feature
     // Counts last logged, so the per-frame menu pass logs only on change.
     private int lastRemoved;
     private int lastDemoted;
+    // Why this menu pass kept a bare-handed Harpoon, and the reason last logged.
+    private String passKeptReason;
+    private int passKeptNpc;
+    private String lastKeptReason;
 
     // Last raw Chop/Cut target, the override set it was checked against and
     // the verdict, so a hovered tree is classified once rather than per frame.
@@ -312,11 +321,13 @@ public class RequireToolFeature implements Feature
         boolean wasPickaxe = hasPickaxe;
         hasAxe = carriesAny(AXE_IDS);
         hasPickaxe = carriesAny(PICKAXE_IDS);
+        boolean wasLantern = hasLantern;
         hasLantern = carriesAny(LANTERN_IDS);
-        if (wasAxe != hasAxe || wasPickaxe != hasPickaxe)
+        if ((wasAxe != hasAxe || wasPickaxe != hasPickaxe) && log.isDebugEnabled())
         {
             log.debug("[tool] carried tools changed: axe={} pickaxe={}", hasAxe, hasPickaxe);
         }
+        Set<String> wasFishing = log.isDebugEnabled() ? new HashSet<>(carriedFishingOptions) : null;
         carriedFishingOptions.clear();
         for (Map.Entry<String, Set<Integer>> tools : FISHING_TOOLS.entrySet())
         {
@@ -324,6 +335,10 @@ public class RequireToolFeature implements Feature
             {
                 carriedFishingOptions.add(tools.getKey());
             }
+        }
+        if (log.isDebugEnabled() && wasFishing != null && (wasLantern != hasLantern || !wasFishing.equals(carriedFishingOptions)))
+        {
+            log.debug("[tool] carried fishing options changed: {} lantern={}", carriedFishingOptions, hasLantern);
         }
     }
 
@@ -353,6 +368,7 @@ public class RequireToolFeature implements Feature
         // nothing to strip allocates nothing.
         MenuEntry[] kept = null;
         int removed = 0;
+        passKeptReason = null;
 
         for (int i = 0; i < entries.length; i++)
         {
@@ -381,6 +397,15 @@ public class RequireToolFeature implements Feature
             }
         }
 
+        if (passKeptReason != lastKeptReason)
+        {
+            lastKeptReason = passKeptReason;
+            if (passKeptReason != null && log.isDebugEnabled())
+            {
+                log.debug("[tool] bare-handed Harpoon kept: reason={} npc={}", passKeptReason, passKeptNpc);
+            }
+        }
+
         MenuEntry[] result = kept != null ? Arrays.copyOf(kept, entries.length - removed) : entries;
         if (removed != lastRemoved)
         {
@@ -405,7 +430,7 @@ public class RequireToolFeature implements Feature
         if (demotedCount != lastDemoted)
         {
             lastDemoted = demotedCount;
-            if (demotedCount > 0)
+            if (demotedCount > 0 && log.isDebugEnabled())
             {
                 log.debug("[tool] demoted {} harpoon entries below usable fishing option", demotedCount);
             }
@@ -482,7 +507,7 @@ public class RequireToolFeature implements Feature
         NPC npc = entry.getNpc();
         if (npc != null && TEMPOROSS_SPOT_IDS.contains(npc.getId()))
         {
-            return true;
+            return keptFor(KEPT_TEMPOROSS, npc);
         }
 
         boolean sharkTier = false;
@@ -509,10 +534,22 @@ public class RequireToolFeature implements Feature
             // spot not known here. The lantern covers squid; the shark
             // levels keep this fail-open in case a harpoon-only shark spot
             // exists or gets added, since every known one pairs with Big Net.
-            return hasLantern || meetsBareHandLevels(true);
+            if (hasLantern)
+            {
+                return keptFor(KEPT_LANTERN, npc);
+            }
+            return meetsBareHandLevels(true) && keptFor(KEPT_SHARK_LEVELS, npc);
         }
 
-        return meetsBareHandLevels(sharkTier);
+        return meetsBareHandLevels(sharkTier) && keptFor(sharkTier ? KEPT_SHARK_LEVELS : KEPT_LEVELS, npc);
+    }
+
+    // Records why this menu pass kept a bare-handed Harpoon, for the change-only log line.
+    private boolean keptFor(String reason, NPC npc)
+    {
+        passKeptReason = reason;
+        passKeptNpc = npc != null ? npc.getId() : -1;
+        return true;
     }
 
     private boolean meetsBareHandLevels(boolean sharkTier)
