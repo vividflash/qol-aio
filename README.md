@@ -229,8 +229,11 @@ sections, and each feature has its own toggle.
 **Reminders**
 
 - **Clue held-count reminder**: posts a chat message once per clue tier
-  (beginner to master) when you carry at least **Reminder threshold** clue
-  scrolls of that tier. It re-arms when the count drops below the threshold.
+  (beginner to master) when you hold at least **Reminder threshold** clues
+  of that tier. Clue scrolls count 1 each, scroll boxes by stack size, from
+  the inventory and the bank (the bank as last seen while open). It re-arms
+  when the count drops below the threshold, once the bank has been opened
+  since login.
   Default on.
 - **Reminder threshold**: default `2` (range 2 to 5).
 

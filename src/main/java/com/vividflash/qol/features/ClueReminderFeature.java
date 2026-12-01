@@ -25,25 +25,31 @@
 package com.vividflash.qol.features;
 
 import com.vividflash.qol.QolConfig;
-import java.util.EnumMap;
+import java.util.Arrays;
 import java.util.Locale;
-import java.util.Map;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
+import net.runelite.api.GameState;
 import net.runelite.api.Item;
+import net.runelite.api.ItemComposition;
 import net.runelite.api.ItemContainer;
 import net.runelite.api.gameval.InventoryID;
 import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.eventbus.Subscribe;
+import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.ItemContainerChanged;
+import net.runelite.client.callback.ClientThread;
 import net.runelite.client.game.ItemManager;
 
-// Reminder (not a blocker): once you hold at least the configured number of clue scrolls of a
-// single tier, posts a one-time chat nudge to go do them. Fires once per tier; re-arms when that
-// tier's held count drops back below the threshold. Tier detection is name-based ("clue scroll
+// Reminder (not a blocker): once you hold at least the configured number of clues of a single
+// tier, posts a one-time chat nudge to go do them. Held = clue scrolls (1 each) plus scroll boxes
+// (by stack quantity), summed over the inventory and the last seen bank. The bank is only readable
+// while open, so its counts are remembered until logout. Fires once per tier; re-arms when that
+// tier's held count drops back below the threshold, but only once the bank has been seen, so an
+// unknown bank never re-arms. Tier detection is name-based ("Clue scroll (tier)", "Scroll box
 // (tier)") so no clue item IDs are baked in.
 @Slf4j
 @Singleton
@@ -68,11 +74,23 @@ public class ClueReminderFeature implements Feature
 
     private static final Tier[] TIERS = Tier.values();
     private static final String CLUE_PREFIX = "clue scroll";
+    private static final String BOX_PREFIX = "scroll box";
 
-    private final Map<Tier, Boolean> reminded = new EnumMap<>(Tier.class);
+    private final boolean[] reminded = new boolean[TIERS.length];
+    private final int[] invCounts = new int[TIERS.length];
+    private final int[] bankCounts = new int[TIERS.length];
+    private final int[] scratch = new int[TIERS.length];
+    private boolean bankSeen;
+    // A deposit or withdrawal changes the inventory and the bank in two events; evaluating at tick
+    // end sees both, so the dip between them neither re-arms nor re-posts the reminder.
+    private boolean evaluatePending;
+    private final Runnable evaluateTask = this::evaluateAtTickEnd;
 
     @Inject
     private Client client;
+
+    @Inject
+    private ClientThread clientThread;
 
     @Inject
     private ItemManager itemManager;
@@ -86,7 +104,7 @@ public class ClueReminderFeature implements Feature
     @Override
     public void startUp()
     {
-        reminded.clear();
+        Arrays.fill(reminded, false);
         if (log.isDebugEnabled())
         {
             log.debug("[config] enabled={} threshold={}", config.clueReminder(), config.clueReminderThreshold());
@@ -98,79 +116,145 @@ public class ClueReminderFeature implements Feature
     public void shutDown()
     {
         eventBus.unregister(this);
-        reminded.clear();
+        Arrays.fill(reminded, false);
+        Arrays.fill(invCounts, 0);
+        clearBank();
+    }
+
+    @Subscribe
+    public void onGameStateChanged(GameStateChanged event)
+    {
+        if (event.getGameState() == GameState.LOGIN_SCREEN)
+        {
+            clearBank();
+        }
     }
 
     @Subscribe
     public void onItemContainerChanged(ItemContainerChanged event)
     {
-        if (event.getContainerId() != InventoryID.INV || !config.clueReminder())
+        int containerId = event.getContainerId();
+        boolean bank = containerId == InventoryID.BANK;
+        if ((!bank && containerId != InventoryID.INV) || !config.clueReminder())
         {
             return;
         }
 
-        Map<Tier, Integer> counts = countClues(event.getItemContainer());
-        int threshold = config.clueReminderThreshold();
-
-        for (Tier tier : TIERS)
+        countClues(event.getItemContainer(), bank);
+        int[] target = bank ? bankCounts : invCounts;
+        boolean changed = !Arrays.equals(scratch, target) || (bank && !bankSeen);
+        if (bank)
         {
-            int count = counts.getOrDefault(tier, 0);
-            boolean alreadyReminded = reminded.getOrDefault(tier, false);
+            bankSeen = true;
+        }
+        if (!changed)
+        {
+            return;
+        }
+        if (log.isDebugEnabled())
+        {
+            for (int i = 0; i < TIERS.length; i++)
+            {
+                if (scratch[i] != target[i])
+                {
+                    log.debug("[clue] {} count changed: tier={} {} -> {}",
+                        bank ? "bank" : "inventory", TIERS[i], target[i], scratch[i]);
+                }
+            }
+        }
+        System.arraycopy(scratch, 0, target, 0, TIERS.length);
+        if (!evaluatePending)
+        {
+            evaluatePending = true;
+            clientThread.invokeAtTickEnd(evaluateTask);
+        }
+    }
 
-            if (count >= threshold && !alreadyReminded)
+    private void evaluateAtTickEnd()
+    {
+        evaluatePending = false;
+        if (config.clueReminder())
+        {
+            evaluate();
+        }
+    }
+
+    private void evaluate()
+    {
+        int threshold = config.clueReminderThreshold();
+        for (int i = 0; i < TIERS.length; i++)
+        {
+            Tier tier = TIERS[i];
+            int count = invCounts[i] + bankCounts[i];
+
+            if (count >= threshold && !reminded[i])
             {
                 client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",
-                    "[Clues] You're holding " + count + " " + tier.keyword
-                        + " clue scrolls, maybe knock some out.", null);
+                    "[Clues] You have " + count + " " + tier.keyword
+                        + " clues (scrolls and scroll boxes, bank included), maybe knock some out.", null);
                 if (log.isDebugEnabled())
                 {
                     log.debug("[clue] reminder posted: tier={} count={} threshold={}", tier, count, threshold);
                 }
-                reminded.put(tier, true);
+                reminded[i] = true;
             }
-            else if (count < threshold && alreadyReminded)
+            else if (count < threshold && reminded[i] && bankSeen)
             {
                 if (log.isDebugEnabled())
                 {
                     log.debug("[clue] reminder re-armed: tier={} count={} threshold={}", tier, count, threshold);
                 }
-                reminded.put(tier, false);
+                reminded[i] = false;
             }
         }
     }
 
-    private Map<Tier, Integer> countClues(ItemContainer container)
+    private void clearBank()
     {
-        Map<Tier, Integer> counts = new EnumMap<>(Tier.class);
+        Arrays.fill(bankCounts, 0);
+        bankSeen = false;
+    }
+
+    // Fills scratch with per-tier counts for the container. Bank placeholders are skipped so their
+    // quantity never counts.
+    private void countClues(ItemContainer container, boolean bank)
+    {
+        Arrays.fill(scratch, 0);
         if (container == null)
         {
-            return counts;
+            return;
         }
         for (Item item : container.getItems())
         {
-            if (item.getId() < 0)
+            int id = item.getId();
+            if (id < 0)
             {
                 continue;
             }
-            String name = itemManager.getItemComposition(item.getId()).getName();
+            ItemComposition comp = itemManager.getItemComposition(id);
+            String name = comp.getName();
             if (name == null)
             {
                 continue;
             }
-            if (!name.regionMatches(true, 0, CLUE_PREFIX, 0, CLUE_PREFIX.length()))
+            boolean box = name.regionMatches(true, 0, BOX_PREFIX, 0, BOX_PREFIX.length());
+            if (!box && !name.regionMatches(true, 0, CLUE_PREFIX, 0, CLUE_PREFIX.length()))
+            {
+                continue;
+            }
+            if (bank && comp.getPlaceholderTemplateId() != -1)
             {
                 continue;
             }
             String lower = name.toLowerCase(Locale.ROOT);
-            for (Tier tier : TIERS)
+            for (int i = 0; i < TIERS.length; i++)
             {
-                if (lower.contains(tier.keyword))
+                if (lower.contains(TIERS[i].keyword))
                 {
-                    counts.merge(tier, 1, Integer::sum);
+                    scratch[i] += box ? item.getQuantity() : 1;
                     break;
                 }
             }
         }
-        return counts;
     }
 }

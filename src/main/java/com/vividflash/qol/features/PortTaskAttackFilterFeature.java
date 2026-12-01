@@ -25,6 +25,7 @@
 package com.vividflash.qol.features;
 
 import com.vividflash.qol.QolConfig;
+import java.util.BitSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -39,6 +40,7 @@ import net.runelite.api.Menu;
 import net.runelite.api.MenuAction;
 import net.runelite.api.MenuEntry;
 import net.runelite.api.NPC;
+import net.runelite.api.NPCComposition;
 import net.runelite.api.Player;
 import net.runelite.api.WorldView;
 import net.runelite.api.events.ClientTick;
@@ -98,6 +100,8 @@ public class PortTaskAttackFilterFeature implements Feature
     // slots before anything is filtered.
     private boolean targetsStale;
     private int lastRemoved;
+    // NPC indexes whose Attack entry was already logged this scene (debug only).
+    private final BitSet loggedAttackNpcs = new BitSet();
     private boolean enabled;
 
     @Override
@@ -117,6 +121,8 @@ public class PortTaskAttackFilterFeature implements Feature
         targetsByTaskId.clear();
         allTargetNpcIds.clear();
         activeTargetNpcIds.clear();
+        lastRemoved = 0;
+        loggedAttackNpcs.clear();
     }
 
     @Subscribe
@@ -132,6 +138,11 @@ public class PortTaskAttackFilterFeature implements Feature
     public void onGameStateChanged(GameStateChanged event)
     {
         GameState state = event.getGameState();
+        if (state == GameState.LOADING || state == GameState.LOGIN_SCREEN || state == GameState.HOPPING)
+        {
+            lastRemoved = 0;
+            loggedAttackNpcs.clear();
+        }
         if (state == GameState.LOGIN_SCREEN || state == GameState.HOPPING)
         {
             activeTargetNpcIds.clear();
@@ -331,6 +342,13 @@ public class PortTaskAttackFilterFeature implements Feature
         }
 
         int npcId = npc.getId();
+        if (log.isDebugEnabled() && !loggedAttackNpcs.get(npc.getIndex()))
+        {
+            loggedAttackNpcs.set(npc.getIndex());
+            NPCComposition comp = npc.getTransformedComposition();
+            log.debug("[porttask] attack entry npcId={} composition={} targeted={}",
+                npcId, comp == null ? -1 : comp.getId(), activeTargetNpcIds.contains(npcId));
+        }
         return allTargetNpcIds.contains(npcId) && !activeTargetNpcIds.contains(npcId);
     }
 

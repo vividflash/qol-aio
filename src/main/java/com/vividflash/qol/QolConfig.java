@@ -1024,7 +1024,7 @@ public interface QolConfig extends Config
     @ConfigItem(
         keyName = "clueReminderThreshold",
         name = "Reminder threshold",
-        description = "Clue scrolls of a single tier.",
+        description = "Clues of one tier, scroll boxes and bank included.",
         section = remindersSection,
         position = 20
     )
