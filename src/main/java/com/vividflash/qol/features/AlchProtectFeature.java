@@ -234,8 +234,8 @@ public class AlchProtectFeature implements Feature
         }
         else if (mode == AlchMode.SPELL)
         {
-            // Any other click cancels a pending spell-alch selection.
-            log.debug("[alch] spell selection cancelled by click: option={} target={}", option, targetText);
+            // Any other click ends a pending spell-alch selection: the cast on an item or a cancel.
+            log.debug("[alch] spell selection ended by click: option={} target={}", option, targetText);
             mode = AlchMode.NONE;
             showHidden();
         }
@@ -376,7 +376,9 @@ public class AlchProtectFeature implements Feature
             return;
         }
 
-        int newlyHidden = 0;
+        // Every inventory redraw un-hides the slots, so this pass reruns per redraw. Re-hiding a slot
+        // already in hiddenItems leaves the set as it was; only a grown set is a new decision to log.
+        int hiddenBefore = hiddenItems.size();
         for (Widget item : items)
         {
             if (item.isHidden() || item.getItemId() <= 0)
@@ -387,12 +389,11 @@ public class AlchProtectFeature implements Feature
             {
                 item.setHidden(true);
                 hiddenItems.add(item);
-                newlyHidden++;
             }
         }
-        if (newlyHidden > 0)
+        if (hiddenItems.size() > hiddenBefore)
         {
-            log.debug("[alch] hid {} protected items, mode={}", newlyHidden, mode);
+            log.debug("[alch] hid {} protected items, mode={}", hiddenItems.size(), mode);
         }
     }
 
