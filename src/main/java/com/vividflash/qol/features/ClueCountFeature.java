@@ -40,9 +40,12 @@ import net.runelite.api.Item;
 import net.runelite.api.ItemComposition;
 import net.runelite.api.ItemContainer;
 import net.runelite.api.events.GameStateChanged;
+import net.runelite.api.events.GameTick;
 import net.runelite.api.events.ItemContainerChanged;
+import net.runelite.api.events.VarbitChanged;
 import net.runelite.api.gameval.InventoryID;
 import net.runelite.api.gameval.ItemID;
+import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.EventBus;
@@ -60,32 +63,46 @@ import net.runelite.client.ui.overlay.infobox.InfoBoxManager;
 // (by stack quantity), summed over the inventory and the bank. The bank is only readable while
 // open, so its per-tier counts are stored in the RS profile config and loaded once the profile is
 // known after login. The panel hides while every enabled tier is 0, and a tier's number turns red
-// at the threshold. Tier detection is name-based ("Clue scroll (tier)", "Scroll box (tier)").
+// at that tier's clue stack limit: 2, plus 1 per unlocked scroll case of the tier (minor and
+// major), plus 1 for the mimic case, read from the scroll case varbits once logged in.
+// Tier detection is name-based ("Clue scroll (tier)", "Scroll box (tier)").
 // The Display setting swaps the panel for one RuneLite info box per tier (its scroll box icon, the
-// tier total as text, the inventory and bank split as tooltip); only one display is registered.
+// tier total as text, the total against the stack limit and the inventory and bank split as
+// tooltip); only one display is registered.
 @Slf4j
 @Singleton
 public class ClueCountFeature implements Feature
 {
     private enum Tier
     {
-        BEGINNER("beginner", "Beginner", ItemID.LEAGUE_CLUE_BOX_BEGINNER),
-        EASY("easy", "Easy", ItemID.LEAGUE_CLUE_BOX_EASY),
-        MEDIUM("medium", "Medium", ItemID.LEAGUE_CLUE_BOX_MEDIUM),
-        HARD("hard", "Hard", ItemID.LEAGUE_CLUE_BOX_HARD),
-        ELITE("elite", "Elite", ItemID.LEAGUE_CLUE_BOX_ELITE),
-        MASTER("master", "Master", ItemID.LEAGUE_CLUE_BOX_MASTER);
+        BEGINNER("beginner", "Beginner", ItemID.LEAGUE_CLUE_BOX_BEGINNER,
+            VarbitID.SCROLL_CASE_BEGINNER_MINOR, VarbitID.SCROLL_CASE_BEGINNER_MAJOR),
+        EASY("easy", "Easy", ItemID.LEAGUE_CLUE_BOX_EASY,
+            VarbitID.SCROLL_CASE_EASY_MINOR, VarbitID.SCROLL_CASE_EASY_MAJOR),
+        MEDIUM("medium", "Medium", ItemID.LEAGUE_CLUE_BOX_MEDIUM,
+            VarbitID.SCROLL_CASE_MEDIUM_MINOR, VarbitID.SCROLL_CASE_MEDIUM_MAJOR),
+        HARD("hard", "Hard", ItemID.LEAGUE_CLUE_BOX_HARD,
+            VarbitID.SCROLL_CASE_HARD_MINOR, VarbitID.SCROLL_CASE_HARD_MAJOR),
+        ELITE("elite", "Elite", ItemID.LEAGUE_CLUE_BOX_ELITE,
+            VarbitID.SCROLL_CASE_ELITE_MINOR, VarbitID.SCROLL_CASE_ELITE_MAJOR),
+        MASTER("master", "Master", ItemID.LEAGUE_CLUE_BOX_MASTER,
+            VarbitID.SCROLL_CASE_MASTER_MINOR, VarbitID.SCROLL_CASE_MASTER_MAJOR);
 
         private final String keyword;
         private final String label;
         // The tier's scroll box, used as its info box icon.
         private final int boxItemId;
+        // Scroll case unlock varbits; each unlocked case raises the tier's stack limit by 1.
+        private final int minorCaseVarbit;
+        private final int majorCaseVarbit;
 
-        Tier(String keyword, String label, int boxItemId)
+        Tier(String keyword, String label, int boxItemId, int minorCaseVarbit, int majorCaseVarbit)
         {
             this.keyword = keyword;
             this.label = label;
             this.boxItemId = boxItemId;
+            this.minorCaseVarbit = minorCaseVarbit;
+            this.majorCaseVarbit = majorCaseVarbit;
         }
     }
 
@@ -97,7 +114,7 @@ public class ClueCountFeature implements Feature
     private static final String[] TOGGLE_KEYS = {
         "clueBeginner", "clueEasy", "clueMedium", "clueHard", "clueElite", "clueMaster"
     };
-    private static final String THRESHOLD_KEY = "clueRedThreshold";
+    private static final int BASE_CAP = 2;
     private static final String DISPLAY_KEY = "clueDisplay";
 
     private final int[] invCounts = new int[TIERS.length];
@@ -111,8 +128,16 @@ public class ClueCountFeature implements Feature
     private ClueDisplay activeDisplay;
     private final StringBuilder tagged = new StringBuilder();
     private final StringBuilder plain = new StringBuilder();
-    private int threshold;
-    // Bit per tier at or above the red threshold, last logged; -1 until the first refresh logs.
+    // Per-tier clue stack limit; a count turns red at or above it, but only once capsKnown.
+    private final int[] caps = new int[TIERS.length];
+    private boolean capsKnown;
+    // Varbits are synced by the first game tick after login; the caps are read then.
+    private boolean capsPending;
+    // Raw scroll case varbit values, kept for the debug line.
+    private final int[] minorCases = new int[TIERS.length];
+    private final int[] majorCases = new int[TIERS.length];
+    private int mimicCase;
+    // Bit per tier at or above its stack limit, last logged; -1 until the first refresh logs.
     private int lastRedMask = -1;
     private boolean profileLoaded;
     private boolean bankDirty;
@@ -169,6 +194,7 @@ public class ClueCountFeature implements Feature
             applyDisplay();
             if (client.getGameState() == GameState.LOGGED_IN)
             {
+                readCaps();
                 loadBankCounts();
                 recountInventory();
                 refresh();
@@ -189,6 +215,8 @@ public class ClueCountFeature implements Feature
         Arrays.fill(bankCounts, 0);
         profileLoaded = false;
         bankDirty = false;
+        capsKnown = false;
+        capsPending = false;
     }
 
     private void readConfig()
@@ -199,12 +227,10 @@ public class ClueCountFeature implements Feature
         enabled[3] = config.clueHard();
         enabled[4] = config.clueElite();
         enabled[5] = config.clueMaster();
-        threshold = config.clueRedThreshold();
         display = config.clueDisplay();
         if (log.isDebugEnabled())
         {
-            log.debug("[config] clue display={} tiers enabled={} redThreshold={}",
-                display, Arrays.toString(enabled), threshold);
+            log.debug("[config] clue display={} tiers enabled={}", display, Arrays.toString(enabled));
         }
     }
 
@@ -228,7 +254,7 @@ public class ClueCountFeature implements Feature
             return;
         }
         String key = event.getKey();
-        if (!THRESHOLD_KEY.equals(key) && !DISPLAY_KEY.equals(key) && !Arrays.asList(TOGGLE_KEYS).contains(key))
+        if (!DISPLAY_KEY.equals(key) && !Arrays.asList(TOGGLE_KEYS).contains(key))
         {
             return;
         }
@@ -265,15 +291,90 @@ public class ClueCountFeature implements Feature
             Arrays.fill(invCounts, 0);
             Arrays.fill(bankCounts, 0);
             profileLoaded = false;
+            capsKnown = false;
+            capsPending = false;
             hidePanel();
             removeAllBoxes();
         }
-        else if (state == GameState.LOGGED_IN && !profileLoaded)
+        else if (state == GameState.LOGGED_IN && !capsKnown)
+        {
+            capsPending = true;
+        }
+        if (state == GameState.LOGGED_IN && !profileLoaded)
         {
             // Same account logging back in: the profile did not change, so no profile event follows.
             loadBankCounts();
             scheduleRefresh();
         }
+    }
+
+    @Subscribe
+    public void onGameTick(GameTick event)
+    {
+        if (!capsPending)
+        {
+            return;
+        }
+        capsPending = false;
+        readCaps();
+    }
+
+    @Subscribe
+    public void onVarbitChanged(VarbitChanged event)
+    {
+        switch (event.getVarbitId())
+        {
+            case VarbitID.SCROLL_CASE_BEGINNER_MINOR:
+            case VarbitID.SCROLL_CASE_BEGINNER_MAJOR:
+            case VarbitID.SCROLL_CASE_EASY_MINOR:
+            case VarbitID.SCROLL_CASE_EASY_MAJOR:
+            case VarbitID.SCROLL_CASE_MEDIUM_MINOR:
+            case VarbitID.SCROLL_CASE_MEDIUM_MAJOR:
+            case VarbitID.SCROLL_CASE_HARD_MINOR:
+            case VarbitID.SCROLL_CASE_HARD_MAJOR:
+            case VarbitID.SCROLL_CASE_ELITE_MINOR:
+            case VarbitID.SCROLL_CASE_ELITE_MAJOR:
+            case VarbitID.SCROLL_CASE_MASTER_MINOR:
+            case VarbitID.SCROLL_CASE_MASTER_MAJOR:
+            case VarbitID.SCROLL_CASE_MIMIC:
+                // During the login sync the first game tick reads them all.
+                if (capsKnown)
+                {
+                    readCaps();
+                }
+                break;
+            default:
+                break;
+        }
+    }
+
+    // Reads the scroll case varbits into the per-tier stack limits. Client thread, logged in.
+    private void readCaps()
+    {
+        boolean changed = !capsKnown;
+        mimicCase = client.getVarbitValue(VarbitID.SCROLL_CASE_MIMIC);
+        int mimic = mimicCase != 0 ? 1 : 0;
+        for (int i = 0; i < TIERS.length; i++)
+        {
+            int minor = client.getVarbitValue(TIERS[i].minorCaseVarbit);
+            int major = client.getVarbitValue(TIERS[i].majorCaseVarbit);
+            int cap = BASE_CAP + (minor != 0 ? 1 : 0) + (major != 0 ? 1 : 0) + mimic;
+            changed |= minor != minorCases[i] || major != majorCases[i] || cap != caps[i];
+            minorCases[i] = minor;
+            majorCases[i] = major;
+            caps[i] = cap;
+        }
+        capsKnown = true;
+        if (!changed)
+        {
+            return;
+        }
+        if (log.isDebugEnabled())
+        {
+            log.debug("[clue] caps={} from cases minor={} major={} mimic={}",
+                Arrays.toString(caps), Arrays.toString(minorCases), Arrays.toString(majorCases), mimicCase);
+        }
+        scheduleRefresh();
     }
 
     @Subscribe
@@ -431,13 +532,13 @@ public class ClueCountFeature implements Feature
         }
     }
 
-    // Logs the enabled tiers whose total is at or above the red threshold, when that set changes.
+    // Logs the enabled tiers whose total is at or above their stack limit, when that set changes.
     private void logRedTiers()
     {
         int mask = 0;
         for (int i = 0; i < TIERS.length; i++)
         {
-            if (enabled[i] && invCounts[i] + bankCounts[i] >= threshold)
+            if (isRed(i, invCounts[i] + bankCounts[i]))
             {
                 mask |= 1 << i;
             }
@@ -452,7 +553,7 @@ public class ClueCountFeature implements Feature
         {
             if ((mask & (1 << i)) != 0)
             {
-                sb.append(sb.length() == 0 ? "" : ",").append(TIERS[i]);
+                sb.append(sb.length() == 0 ? "" : ",").append(TIERS[i]).append(" cap=").append(caps[i]);
             }
         }
         log.debug("[clue] red tiers=[{}]", sb);
@@ -479,7 +580,7 @@ public class ClueCountFeature implements Feature
                 tagged.append('|');
             }
             plain.append(total);
-            if (total >= threshold)
+            if (isRed(i, total))
             {
                 tagged.append("<col=ff0000>").append(total).append("<col=ffffff>");
             }
@@ -521,8 +622,9 @@ public class ClueCountFeature implements Feature
                 boxes[i] = box;
             }
             box.text = Integer.toString(total);
-            box.color = total >= threshold ? Color.RED : Color.WHITE;
-            box.setTooltip(tier.label + " clues: " + invCounts[i] + " in inventory, " + bankCounts[i] + " in bank");
+            box.color = isRed(i, total) ? Color.RED : Color.WHITE;
+            box.setTooltip(tier.label + " clues: " + (capsKnown ? total + " of " + caps[i] + ", " : "")
+                + invCounts[i] + " in inventory, " + bankCounts[i] + " in bank");
             if (!box.shown)
             {
                 infoBoxManager.addInfoBox(box);
@@ -533,6 +635,12 @@ public class ClueCountFeature implements Feature
                 }
             }
         }
+    }
+
+    // Nothing turns red until the stack limits are read.
+    private boolean isRed(int i, int total)
+    {
+        return enabled[i] && capsKnown && total >= caps[i];
     }
 
     private void removeBox(int i)

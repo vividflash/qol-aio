@@ -1094,19 +1094,6 @@ public interface QolConfig extends Config
     }
 
     @ConfigItem(
-        keyName = "clueRedThreshold",
-        name = "Red threshold",
-        description = "A tier's count turns red at this many.",
-        section = cluesSection,
-        position = 70
-    )
-    @Range(min = 2, max = 5)
-    default int clueRedThreshold()
-    {
-        return 2;
-    }
-
-    @ConfigItem(
         keyName = "muteSkilling",
         name = "Mute skilling sounds",
         description = "Chopping, mining, cooking, smithing, firemaking, plant picking, bone burying, GE plops, item pickup and drop.",
