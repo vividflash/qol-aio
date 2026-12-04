@@ -290,7 +290,7 @@ public class GiantsFoundryTempFeature implements Feature
             if (config.showBlockMessages())
             {
                 client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",
-                    "[Safety] The bonus window has closed, so working again now overworks the metal.", null);
+                    "The bonus window has closed, so working again now overworks the metal.", null);
             }
             return;
         }
@@ -321,7 +321,7 @@ public class GiantsFoundryTempFeature implements Feature
                 if (config.showBlockMessages())
                 {
                     client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",
-                        "[Safety] The preform is the wrong temperature for this stage. Reheat or cool it first.", null);
+                        "The preform is the wrong temperature for this stage. Reheat or cool it first.", null);
                 }
                 return;
             }

@@ -340,7 +340,7 @@ public class SpellIngredientGuardFeature implements Feature
         }
         if (config.showBlockMessages())
         {
-            client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", "[" + prefix + "] " + message, null);
+            client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", message, null);
         }
     }
 
@@ -353,7 +353,7 @@ public class SpellIngredientGuardFeature implements Feature
         }
         if (config.showBlockMessages())
         {
-            client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", "[WL: Superglass Make] " + message, null);
+            client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", message, null);
         }
     }
 

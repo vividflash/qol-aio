@@ -137,7 +137,7 @@ public class WorldhopImplingFeature implements Feature
             if (config.showBlockMessages())
             {
                 client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",
-                    "[Safety] World hop blocked: " + impling.getName() + " nearby.", null);
+                    "World hop blocked: " + impling.getName() + " nearby.", null);
             }
         }
     }
@@ -167,7 +167,7 @@ public class WorldhopImplingFeature implements Feature
             if (config.showBlockMessages())
             {
                 client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",
-                    "[Safety] World hop blocked: " + impling.getName() + " nearby.", null);
+                    "World hop blocked: " + impling.getName() + " nearby.", null);
             }
         }
     }

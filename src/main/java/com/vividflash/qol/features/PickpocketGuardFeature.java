@@ -191,7 +191,7 @@ public class PickpocketGuardFeature implements Feature
         }
         if (config.showBlockMessages())
         {
-            client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", "[Safety] " + message, null);
+            client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", message, null);
         }
     }
 }

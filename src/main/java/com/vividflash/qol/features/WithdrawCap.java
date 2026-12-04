@@ -44,7 +44,7 @@ final class WithdrawCap
     }
 
     // Returns BLOCKED (and consumes the click) or the amount to count. amountItemId is the bank item
-    // the option takes out; prefix is the chat tag, label the item name in the message.
+    // the option takes out; prefix is the log tag, label the item name in the message.
     static int check(Client client, MenuOptionClicked event, int amountItemId, int current, int limit,
         String prefix, String label, boolean showMessages)
     {
@@ -82,7 +82,7 @@ final class WithdrawCap
         }
         if (showMessages)
         {
-            client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", "[" + prefix + "] " + message, null);
+            client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", message, null);
         }
     }
 }

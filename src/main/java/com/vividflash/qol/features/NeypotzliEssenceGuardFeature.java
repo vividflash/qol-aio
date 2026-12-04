@@ -169,7 +169,7 @@ public class NeypotzliEssenceGuardFeature implements Feature
             }
             if (config.showBlockMessages())
             {
-                client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", "[Neypotzli] " + essence + " sulphurous essence would fizzle away if you left now.", null);
+                client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", essence + " sulphurous essence would fizzle away if you left now.", null);
             }
         }
         else if (SPELL_CAST_OPTION.equalsIgnoreCase(option) && event.getMenuTarget().contains("->")
