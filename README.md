@@ -121,7 +121,7 @@ limit for that tier, worked out from your scroll case unlocks.
 - **Nearby impling message**: a chat line when an impling from **Impling
   types** appears, for example `Nature impling nearby.` Default off.
 - **Impling types**: comma-separated names with `*` wildcards. Default
-  `Dragon impling, Lucky impling, Crystal impling, Ninja impling, Magpie
+  `Crystal impling, Dragon impling, Lucky impling, Magpie impling, Ninja
   impling`.
 
 **Instance exit guard**

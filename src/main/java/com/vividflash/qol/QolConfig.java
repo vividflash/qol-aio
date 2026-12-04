@@ -949,7 +949,7 @@ public interface QolConfig extends Config
     )
     default String worldhopImplingTypes()
     {
-        return "Dragon impling, Lucky impling, Crystal impling, Ninja impling, Magpie impling";
+        return "Crystal impling, Dragon impling, Lucky impling, Magpie impling, Ninja impling";
     }
 
     @ConfigItem(
