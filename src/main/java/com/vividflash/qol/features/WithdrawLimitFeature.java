@@ -31,7 +31,6 @@ import java.util.Map;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
-import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.Item;
@@ -270,48 +269,12 @@ public class WithdrawLimitFeature implements Feature
 
     private void checkLimit(MenuOptionClicked event, int itemId, String prefix, String itemName, int limit)
     {
-        int current = trackedCounts.getOrDefault(itemId, 0);
-        if (current >= limit)
+        int counted = WithdrawCap.check(client, event, itemId, trackedCounts.getOrDefault(itemId, 0), limit,
+            prefix, itemName, config.showBlockMessages());
+        if (counted != WithdrawCap.BLOCKED)
         {
-            event.consume();
-            if (log.isDebugEnabled())
-            {
-                log.debug("[withdraw] blocked withdraw of {} option={} current={} limit={}", itemName, event.getMenuOption(), current, limit);
-            }
-            if (config.showBlockMessages())
-            {
-                client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", "[" + prefix + "] Enough " + itemName + " already.", null);
-            }
-            return;
+            trackedCounts.merge(itemId, counted, Integer::sum);
         }
-
-        int remaining = limit - current;
-        int requested = MenuText.withdrawAmount(client, itemId, event.getMenuOption());
-        if (requested > remaining)
-        {
-            event.consume();
-            if (log.isDebugEnabled())
-            {
-                log.debug("[withdraw] blocked oversized withdraw of {} option={} current={} limit={}", itemName, event.getMenuOption(), current, limit);
-            }
-            if (config.showBlockMessages())
-            {
-                client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", "[" + prefix + "] Only " + remaining + " more " + itemName + " allowed.", null);
-            }
-            return;
-        }
-
-        // The Withdraw-X prompt carries no number, so it counts as the full
-        // headroom: safer to over-block the next click than let it through.
-        if (requested < 0)
-        {
-            requested = remaining;
-        }
-        if (log.isDebugEnabled())
-        {
-            log.debug("[withdraw] allowed withdraw of {} option={} current={} limit={} counted={}", itemName, event.getMenuOption(), current, limit, requested);
-        }
-        trackedCounts.merge(itemId, requested, Integer::sum);
     }
 
     private Map<String, Integer> parseLimits(String config)

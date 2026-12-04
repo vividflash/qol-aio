@@ -319,30 +319,15 @@ public class SpellIngredientGuardFeature implements Feature
         return true;
     }
 
-    // Returns false (and consumes the event) if this withdrawal should be blocked, including a
-    // numbered or Withdraw-All option that takes out more than is left under the cap. Otherwise
-    // optimistically bumps the tracked count so a rapid follow-up click still sees an up-to-date
-    // value even before the container update lands.
     private boolean withdrawAllowed(MenuOptionClicked event, int itemId, int limit, String description)
     {
-        int current = withdrawCount(itemId);
-        if (current >= limit)
+        int counted = WithdrawCap.check(client, event, itemId, withdrawCount(itemId), limit,
+            "WL: Superglass Make", description, config.showBlockMessages());
+        if (counted == WithdrawCap.BLOCKED)
         {
-            blockWithdraw(event, "Enough " + description + " already.");
             return false;
         }
-
-        int remaining = limit - current;
-        int requested = MenuText.withdrawAmount(client, itemId, event.getMenuOption());
-        if (requested > remaining)
-        {
-            blockWithdraw(event, "Only " + remaining + " more " + description + " allowed.");
-            return false;
-        }
-
-        // The Withdraw-X prompt carries no number, so it counts as the full
-        // headroom.
-        trackedCounts.merge(itemId, requested < 0 ? remaining : requested, Integer::sum);
+        trackedCounts.merge(itemId, counted, Integer::sum);
         return true;
     }
 

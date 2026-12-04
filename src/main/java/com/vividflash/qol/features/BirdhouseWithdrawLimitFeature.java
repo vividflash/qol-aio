@@ -32,7 +32,6 @@ import java.util.Set;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
-import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.Item;
@@ -309,47 +308,11 @@ public class BirdhouseWithdrawLimitFeature implements Feature
 
     private void checkLimit(MenuOptionClicked event, int countedId, int current, String label, int limit)
     {
-        if (current >= limit)
+        int counted = WithdrawCap.check(client, event, event.getItemId(), current, limit,
+            "WL: Fossil Island", label, config.showBlockMessages());
+        if (counted != WithdrawCap.BLOCKED)
         {
-            event.consume();
-            if (log.isDebugEnabled())
-            {
-                log.debug("[birdhouse] blocked withdraw of {} option={} current={} limit={}", label, event.getMenuOption(), current, limit);
-            }
-            if (config.showBlockMessages())
-            {
-                client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", "[WL: Fossil Island] Enough " + label + " already.", null);
-            }
-            return;
+            trackedCounts.merge(countedId, counted, Integer::sum);
         }
-
-        int remaining = limit - current;
-        int requested = MenuText.withdrawAmount(client, event.getItemId(), event.getMenuOption());
-        if (requested > remaining)
-        {
-            event.consume();
-            if (log.isDebugEnabled())
-            {
-                log.debug("[birdhouse] blocked oversized withdraw of {} option={} current={} limit={}", label, event.getMenuOption(), current, limit);
-            }
-            if (config.showBlockMessages())
-            {
-                client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", "[WL: Fossil Island] Only " + remaining + " more " + label + " allowed.", null);
-            }
-            return;
-        }
-
-        // The Withdraw-X prompt carries no number, so it counts as the full
-        // headroom: safer to over-block the next click than let it through.
-        if (requested < 0)
-        {
-            requested = remaining;
-        }
-        if (log.isDebugEnabled())
-        {
-            log.debug("[birdhouse] allowed withdraw of {} option={} current={} limit={} counted={}", label, event.getMenuOption(), current, limit, requested);
-        }
-
-        trackedCounts.merge(countedId, requested, Integer::sum);
     }
 }
