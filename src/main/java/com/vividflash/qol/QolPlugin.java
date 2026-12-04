@@ -53,6 +53,7 @@ import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 import javax.inject.Inject;
+import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.ChatMessageType;
 import net.runelite.api.GameState;
 import net.runelite.api.events.GameStateChanged;
@@ -61,9 +62,11 @@ import net.runelite.client.chat.ChatMessageManager;
 import net.runelite.client.chat.QueuedMessage;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
+import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 
+@Slf4j
 @PluginDescriptor(
     name = "QoL AIO",
     description = "QoL and Misclick Guards in One Plugin",
@@ -192,6 +195,17 @@ public class QolPlugin extends Plugin
 
     // Says what changed, once, on the first login after an update. A profile with no recorded version
     // is a fresh install and is stamped without a notice.
+    // Each feature logs its settings once at startup; this logs every later change, so a
+    // setting switched mid-session shows up in the dev log too.
+    @Subscribe
+    public void onConfigChanged(ConfigChanged event)
+    {
+        if (log.isDebugEnabled() && QolConfig.GROUP.equals(event.getGroup()))
+        {
+            log.debug("[config] changed {}: {} -> {}", event.getKey(), event.getOldValue(), event.getNewValue());
+        }
+    }
+
     @Subscribe
     public void onGameStateChanged(GameStateChanged event)
     {
