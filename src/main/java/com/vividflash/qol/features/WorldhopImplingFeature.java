@@ -44,6 +44,10 @@ import net.runelite.api.events.MenuOptionClicked;
 import net.runelite.api.events.NpcSpawned;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.widgets.WidgetUtil;
+import net.runelite.client.chat.ChatColorType;
+import net.runelite.client.chat.ChatMessageBuilder;
+import net.runelite.client.chat.ChatMessageManager;
+import net.runelite.client.chat.QueuedMessage;
 import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
@@ -63,6 +67,9 @@ public class WorldhopImplingFeature implements Feature
 
     @Inject
     private EventBus eventBus;
+
+    @Inject
+    private ChatMessageManager chatMessageManager;
 
     @Inject
     private QolConfig config;
@@ -167,7 +174,14 @@ public class WorldhopImplingFeature implements Feature
         {
             log.debug("[impling] nearby message: {}", npc.getName());
         }
-        client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", npc.getName() + " nearby.", null);
+        // Same wording and highlight colour as RuneLite's Implings notifier line.
+        chatMessageManager.queue(QueuedMessage.builder()
+            .type(ChatMessageType.GAMEMESSAGE)
+            .runeLiteFormattedMessage(new ChatMessageBuilder()
+                .append(ChatColorType.HIGHLIGHT)
+                .append(npc.getName() + " is in the area")
+                .build())
+            .build());
     }
 
     @Subscribe

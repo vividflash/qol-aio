@@ -119,7 +119,7 @@ limit for that tier, worked out from your scroll case unlocks.
   from RuneLite's World Hopper hotkeys and panel. Never blocks on a PvP world.
   Default on.
 - **Nearby impling message**: a chat line when an impling from **Impling
-  types** appears, for example `Nature impling nearby.` Default off.
+  types** appears, for example `Nature impling is in the area`. Default off.
 - **Impling types**: comma-separated names with `*` wildcards. Default
   `Crystal impling, Dragon impling, Lucky impling, Magpie impling, Ninja
   impling`.
