@@ -47,12 +47,20 @@ public interface QolConfig extends Config
     String alchProtectSection = "alchProtectSection";
 
     @ConfigSection(
-        name = "Use",
+        name = "Farming",
         description = "",
-        position = 150,
+        position = 65,
         closedByDefault = true
     )
-    String useSection = "useSection";
+    String farmingSection = "farmingSection";
+
+    @ConfigSection(
+        name = "Item Guards",
+        description = "",
+        position = 85,
+        closedByDefault = true
+    )
+    String itemGuardsSection = "itemGuardsSection";
 
     @ConfigSection(
         name = "Withdraw Limits",
@@ -309,7 +317,7 @@ public interface QolConfig extends Config
         keyName = "useItemNoUsePlayer",
         name = "Use on player guard",
         description = "Removes Use on players. Spell casts are left alone.",
-        section = useSection,
+        section = itemGuardsSection,
         position = 80
     )
     default boolean useItemNoUsePlayer()
@@ -321,7 +329,7 @@ public interface QolConfig extends Config
         keyName = "noUsePlayerWhitelist",
         name = "Use on player guard: whitelist",
         description = "Items still usable on players, e.g. for Heroes' Quest or Barbarian Assault.",
-        section = useSection,
+        section = itemGuardsSection,
         position = 90
     )
     default String noUsePlayerWhitelist()
@@ -336,7 +344,7 @@ public interface QolConfig extends Config
         keyName = "easyUnnote",
         name = "Noted item Use protection",
         description = "Noted item selected: removes Use on players, ground items and NPCs and objects that are not bank related, plus their Examine entries.",
-        section = useSection,
+        section = itemGuardsSection,
         position = 40
     )
     default boolean easyUnnote()
@@ -348,7 +356,7 @@ public interface QolConfig extends Config
         keyName = "easyUnnoteEnableGeBooths",
         name = "Noted item Use protection: GE booths",
         description = "",
-        section = useSection,
+        section = itemGuardsSection,
         position = 60
     )
     default boolean easyUnnoteEnableGeBooths()
@@ -360,7 +368,7 @@ public interface QolConfig extends Config
         keyName = "easyUnnoteEnableTables",
         name = "Noted item Use protection: tables",
         description = "",
-        section = useSection,
+        section = itemGuardsSection,
         position = 70
     )
     default boolean easyUnnoteEnableTables()
@@ -372,7 +380,7 @@ public interface QolConfig extends Config
         keyName = "easyUnnoteCustomList",
         name = "Noted item Use protection: custom list",
         description = "Comma or newline-separated NPC and object names.",
-        section = useSection,
+        section = itemGuardsSection,
         position = 50
     )
     default String easyUnnoteCustomList()
@@ -384,7 +392,7 @@ public interface QolConfig extends Config
         keyName = "noUsePlantsOnStone",
         name = "Farm produce guard",
         description = "Removes Use for the listed produce on farming patches and stone, and for saplings on the listed scenery.",
-        section = useSection,
+        section = farmingSection,
         position = 10
     )
     default boolean noUsePlantsOnStone()
@@ -396,7 +404,7 @@ public interface QolConfig extends Config
         keyName = "noUsePlantsOnStoneList",
         name = "Farm produce guard: list",
         description = "Comma-separated item names, * wildcards.",
-        section = useSection,
+        section = farmingSection,
         position = 20
     )
     default String noUsePlantsOnStoneList()
@@ -411,7 +419,7 @@ public interface QolConfig extends Config
         keyName = "noUseSaplingsOnSceneryList",
         name = "Farm produce guard: scenery",
         description = "Comma-separated object names, * wildcards. The default is the Daisies beside Lletya's fruit tree patch.",
-        section = useSection,
+        section = farmingSection,
         position = 30
     )
     default String noUseSaplingsOnSceneryList()

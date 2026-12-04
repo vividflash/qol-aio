@@ -71,6 +71,21 @@ limit for that tier, worked out from your scroll case unlocks.
 - **Beginner**, **Easy**, **Medium**, **Hard**, **Elite**, **Master**: show
   that tier in the panel or as an info box. Default on.
 
+**Farming**
+
+- **Farm produce guard**: removes `Use [farm produce] -> object` when
+  the object name contains `patch`, `stone`, `allotment`, `herb`, `flower`,
+  `hops`, `bush`, `tree`, `fruit tree`, `vine` or `cactus`. Misclicking the
+  stone the Ardougne tool leprechaun stands on (or the patch beside him) while
+  noting produce just walks you over and fizzles; removing the entries stops
+  that and cuts menu clutter. Seeds and saplings are exempt from this rule
+  (planting is legit); saplings are instead blocked on the scenery in **Farm
+  produce guard: scenery**. Default on.
+- **Farm produce guard: list**: comma-separated item names with `*` wildcards.
+  The default covers crops, herbs, fruit and `Grimy*` herbs.
+- **Farm produce guard: scenery**: comma-separated object names with `*`
+  wildcards. Default `Daisies`, the flowers beside Lletya's fruit tree patch.
+
 **Hide & Mute**
 
 - **Mute other players only**: the mute toggles then only silence sounds
@@ -99,6 +114,31 @@ limit for that tier, worked out from your scroll case unlocks.
 - **Object options**: object menu options that are moved, with `*` wildcards.
   Default
   `exit,leave,quick-exit,quick-leave,pass-through,travel,quick-travel,teleport`.
+
+**Item Guards**
+
+- **Noted item Use protection**: when a noted item (or a Looting bag note or
+  Rune pouch note) is selected, removes `Use` on players, ground items and on
+  every NPC and object that is not bank related, and removes the `Examine`
+  entries of NPCs, objects and ground items. Kept: bankers, the note exchange
+  NPCs (Phials, Aisles, Piles, Tiles, Biles, Isles, Banknote Exchange
+  Merchant), the Giant Clam, house servants (Maid, Cook, Butler, Demon
+  butler), Elder Chaos druid, Virilis, Mercenary, Wesley, Zahur, Friendly
+  Forester, Rick, bank booths and chests, the kegs on your boat, and any other
+  NPC or object with a `Bank` option. Default on.
+- **Noted item Use protection: custom list**: extra NPC and object names that
+  keep `Use`, comma or newline separated. Default empty.
+- **Noted item Use protection: GE booths**: also keeps `Use` on Grand Exchange
+  booths. Default off.
+- **Noted item Use protection: tables**: also keeps `Use` on objects whose name
+  ends in `table`, and on `Counter`. Default off. With a toggle off, those
+  objects stay blocked even though most of them have a `Bank` option.
+- **Use on player guard**: removes `Use [item] -> Player` so you can't
+  misclick items onto other players. Spell casts on players are left alone.
+  Default on.
+- **Use on player guard: whitelist**: items that keep `Use` on players, comma
+  or newline separated. The default list covers Heroes' Quest and Barbarian
+  Assault items, plus Scroll, Neutralising potion and Old school bond.
 
 **Menu Swaps**
 
@@ -199,43 +239,6 @@ out. Nothing shows while you carry no matching potion.
   sea bounty monsters when none of your five port-task slots currently targets
   that monster. Monsters outside the port-task bounty pool are never touched.
   Default on.
-
-**Use**
-
-- **Farm produce guard**: removes `Use [farm produce] -> object` when
-  the object name contains `patch`, `stone`, `allotment`, `herb`, `flower`,
-  `hops`, `bush`, `tree`, `fruit tree`, `vine` or `cactus`. Misclicking the
-  stone the Ardougne tool leprechaun stands on (or the patch beside him) while
-  noting produce just walks you over and fizzles; removing the entries stops
-  that and cuts menu clutter. Seeds and saplings are exempt from this rule
-  (planting is legit); saplings are instead blocked on the scenery in **Farm
-  produce guard: scenery**. Default on.
-- **Farm produce guard: list**: comma-separated item names with `*` wildcards.
-  The default covers crops, herbs, fruit and `Grimy*` herbs.
-- **Farm produce guard: scenery**: comma-separated object names with `*`
-  wildcards. Default `Daisies`, the flowers beside Lletya's fruit tree patch.
-- **Noted item Use protection**: when a noted item (or a Looting bag note or
-  Rune pouch note) is selected, removes `Use` on players, ground items and on
-  every NPC and object that is not bank related, and removes the `Examine`
-  entries of NPCs, objects and ground items. Kept: bankers, the note exchange
-  NPCs (Phials, Aisles, Piles, Tiles, Biles, Isles, Banknote Exchange
-  Merchant), the Giant Clam, house servants (Maid, Cook, Butler, Demon
-  butler), Elder Chaos druid, Virilis, Mercenary, Wesley, Zahur, Friendly
-  Forester, Rick, bank booths and chests, the kegs on your boat, and any other
-  NPC or object with a `Bank` option. Default on.
-- **Noted item Use protection: custom list**: extra NPC and object names that
-  keep `Use`, comma or newline separated. Default empty.
-- **Noted item Use protection: GE booths**: also keeps `Use` on Grand Exchange
-  booths. Default off.
-- **Noted item Use protection: tables**: also keeps `Use` on objects whose name
-  ends in `table`, and on `Counter`. Default off. With a toggle off, those
-  objects stay blocked even though most of them have a `Bank` option.
-- **Use on player guard**: removes `Use [item] -> Player` so you can't
-  misclick items onto other players. Spell casts on players are left alone.
-  Default on.
-- **Use on player guard: whitelist**: items that keep `Use` on players, comma
-  or newline separated. The default list covers Heroes' Quest and Barbarian
-  Assault items, plus Scroll, Neutralising potion and Old school bond.
 
 **Withdraw Limits**
 
