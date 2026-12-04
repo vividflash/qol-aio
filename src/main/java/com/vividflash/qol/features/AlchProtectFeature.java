@@ -47,6 +47,7 @@ import net.runelite.api.events.WidgetClosed;
 import net.runelite.api.events.WidgetLoaded;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.InventoryID;
+import net.runelite.api.gameval.ItemID;
 import net.runelite.api.gameval.VarClientID;
 import net.runelite.api.widgets.Widget;
 import net.runelite.client.callback.ClientThread;
@@ -80,6 +81,12 @@ public class AlchProtectFeature implements Feature
     private static final int PAGE_ITEMS_ENUM_PARAM_ID = 690;
 
     // Spell names as they appear in the menu target.
+    // Collection log items players alch on purpose: Digsite pendants get alched at the last
+    // charges, and spares stay over once the mounted pendant is built.
+    private static final Set<Integer> COLLECTION_LOG_ALCHABLE = Set.of(
+        ItemID.NECKLACE_OF_DIGSITE_1, ItemID.NECKLACE_OF_DIGSITE_2, ItemID.NECKLACE_OF_DIGSITE_3,
+        ItemID.NECKLACE_OF_DIGSITE_4, ItemID.NECKLACE_OF_DIGSITE_5);
+
     private static final String LOW_ALCHEMY_SPELL = "Low Level Alchemy";
     private static final String HIGH_ALCHEMY_SPELL = "High Level Alchemy";
 
@@ -475,7 +482,7 @@ public class AlchProtectFeature implements Feature
         int unnoted = itemManager.canonicalize(itemId);
 
         if (protectCollectionLog && collectionLogItemIds != null
-            && collectionLogItemIds.contains(unnoted))
+            && collectionLogItemIds.contains(unnoted) && !COLLECTION_LOG_ALCHABLE.contains(unnoted))
         {
             // Collection log entries are stored as unnoted ids.
             return true;
