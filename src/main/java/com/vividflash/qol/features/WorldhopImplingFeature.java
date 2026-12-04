@@ -31,10 +31,14 @@ import java.util.regex.Pattern;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
+import net.runelite.api.ChatLineBuffer;
 import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
+import net.runelite.api.MessageNode;
 import net.runelite.api.NPC;
 import net.runelite.api.WorldView;
+import net.runelite.api.events.ChatMessage;
+import net.runelite.api.events.GameTick;
 import net.runelite.api.events.MenuOptionClicked;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.widgets.WidgetUtil;
@@ -86,6 +90,67 @@ public class WorldhopImplingFeature implements Feature
         if (QolConfig.GROUP.equals(event.getGroup()) && "worldhopImplingTypes".equals(event.getKey()))
         {
             reload();
+        }
+    }
+
+    // RuneLite's World Hopper (hotkeys, side panel, ::hop, Hop-to) hops by calling client code
+    // directly, so no menu click reaches us. It does cancel its own pending hop when the game says
+    // this line; its hop only fires on a tick with the switcher open, so posting the line first on
+    // those ticks (higher priority runs first) cancels it. The line is removed from the chat box.
+    static final String CORE_HOP_RESET = "Please finish what you're doing before using the World Switcher.";
+    private static final String CORE_HOP_LINE = "Quick-hopping to World";
+
+    // World Hopper opens the switcher first and gives up after 3 tries, so a request older than
+    // this many ticks is over.
+    private static final int HOP_REQUEST_TICKS = 5;
+
+    private int hopRequestTick = -1;
+
+    @Subscribe(priority = 1)
+    public void onGameTick(GameTick event)
+    {
+        if (implingPatterns.isEmpty() || client.getWidget(InterfaceID.Worldswitcher.BUTTONS) == null
+            || !config.worldhopImplingGuard())
+        {
+            return;
+        }
+        NPC impling = findGuardedImpling();
+        if (impling == null)
+        {
+            return;
+        }
+
+        MessageNode node = client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", CORE_HOP_RESET, null);
+        ChatLineBuffer buffer = client.getChatLineMap().get(ChatMessageType.GAMEMESSAGE.getType());
+        if (node != null && buffer != null)
+        {
+            buffer.removeMessageNode(node);
+            client.refreshChat();
+        }
+
+        if (hopRequestTick >= 0 && client.getTickCount() - hopRequestTick <= HOP_REQUEST_TICKS)
+        {
+            hopRequestTick = -1;
+            if (log.isDebugEnabled())
+            {
+                log.debug("[impling] World Hopper hop blocked: impling={}", impling.getName());
+            }
+            if (config.showBlockMessages())
+            {
+                client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",
+                    "[Safety] " + impling.getName() + " nearby, world-hop blocked. Catch it first.", null);
+            }
+        }
+    }
+
+    // World Hopper prints this line per hop request (its "Show world hop message", on by
+    // default); it only decides whether the [Safety] line shows, the block runs without it.
+    @Subscribe
+    public void onChatMessage(ChatMessage event)
+    {
+        if (event.getType() == ChatMessageType.CONSOLE && event.getMessage().startsWith(CORE_HOP_LINE))
+        {
+            hopRequestTick = client.getTickCount();
         }
     }
 

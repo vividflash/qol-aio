@@ -111,9 +111,9 @@ limit for that tier, worked out from your scroll case unlocks.
 
 **Implings**
 
-- **Block world-hop near impling**: blocks world switcher hops while an
-  impling from **Block world-hop: impling types** is in the loaded scene.
-  Default on.
+- **Block world-hop near impling**: blocks world hops while an impling from
+  **Block world-hop: impling types** is in the loaded scene, both from the
+  world switcher and from RuneLite's World Hopper hotkeys and panel. Default on.
 - **Block world-hop: impling types**: comma-separated names with `*` wildcards.
   Default `Dragon impling, Lucky impling, Crystal impling, Ninja impling,
   Magpie impling`.
