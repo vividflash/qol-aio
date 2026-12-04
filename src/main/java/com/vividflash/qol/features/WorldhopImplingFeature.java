@@ -38,6 +38,7 @@ import net.runelite.api.MessageNode;
 import net.runelite.api.NPC;
 import net.runelite.api.WorldType;
 import net.runelite.api.WorldView;
+import net.runelite.api.events.ChatMessage;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.MenuOptionClicked;
 import net.runelite.api.gameval.InterfaceID;
@@ -99,23 +100,16 @@ public class WorldhopImplingFeature implements Feature
     // those ticks (higher priority runs first) cancels it. The line is removed from the chat box.
     static final String CORE_HOP_RESET = "Please finish what you're doing before using the World Switcher.";
 
-    // true while the switcher is open with a listed impling around, so the [Safety] line shows once
-    // per stretch instead of every tick.
-    private boolean blocking;
+    // World Hopper prints this line for every hop request (its "Show world hop message", on by
+    // default), so the block line answers each request; the block itself runs without it.
+    private static final String CORE_HOP_LINE = "Quick-hopping to World";
 
     @Subscribe(priority = 1)
     public void onGameTick(GameTick event)
     {
         if (implingPatterns.isEmpty() || client.getWidget(InterfaceID.Worldswitcher.BUTTONS) == null
-            || !config.worldhopImplingGuard())
+            || !config.worldhopImplingGuard() || findGuardedImpling() == null)
         {
-            blocking = false;
-            return;
-        }
-        NPC impling = findGuardedImpling();
-        if (impling == null)
-        {
-            blocking = false;
             return;
         }
 
@@ -126,19 +120,29 @@ public class WorldhopImplingFeature implements Feature
             buffer.removeMessageNode(node);
             client.refreshChat();
         }
+    }
 
-        if (!blocking)
+    @Subscribe
+    public void onChatMessage(ChatMessage event)
+    {
+        if (implingPatterns.isEmpty() || !Text.removeTags(event.getMessage()).startsWith(CORE_HOP_LINE)
+            || !config.worldhopImplingGuard())
         {
-            blocking = true;
-            if (log.isDebugEnabled())
-            {
-                log.debug("[impling] World hop blocked: {} nearby (World Hopper)", impling.getName());
-            }
-            if (config.showBlockMessages())
-            {
-                client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",
-                    "World hop blocked: " + impling.getName() + " nearby.", null);
-            }
+            return;
+        }
+        NPC impling = findGuardedImpling();
+        if (impling == null)
+        {
+            return;
+        }
+        if (log.isDebugEnabled())
+        {
+            log.debug("[impling] World hop blocked: {} nearby (World Hopper)", impling.getName());
+        }
+        if (config.showBlockMessages())
+        {
+            client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",
+                "World hop blocked: " + impling.getName() + " nearby.", null);
         }
     }
 
