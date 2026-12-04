@@ -82,10 +82,11 @@ final class MenuText
         return patterns;
     }
 
-    // Whole-string match with * standing in for any run of characters.
+    // Whole-string match with * standing in for any run of characters. A run of stars counts as
+    // one, since each extra .* only adds regex backtracking.
     private static Pattern glob(String glob, int flags)
     {
-        String[] segments = glob.toLowerCase(Locale.ROOT).split("\\*", -1);
+        String[] segments = glob.toLowerCase(Locale.ROOT).replaceAll("\\*+", "*").split("\\*", -1);
         StringBuilder regex = new StringBuilder("^");
         for (int i = 0; i < segments.length; i++)
         {
@@ -156,20 +157,17 @@ final class MenuText
         return quantity;
     }
 
-    // How many items a bank withdraw click takes out. A numbered option counts as its number.
-    // "Withdraw-All" and "Withdraw-All-but-1" count what the bank holds (less one), limited by free
-    // inventory slots unless the item stacks or comes out as a note. Returns -1 for the
-    // "Withdraw-X" prompt, whose amount is typed after the click, and UNKNOWN_AMOUNT when the bank
-    // or inventory cannot be read. Call on the client thread.
+    // How many items a bank withdraw click takes out. A numbered option counts as its number, and
+    // "Withdraw-All" and "Withdraw-All-but-1" as what the bank holds (less one); either way limited
+    // to the bank's stock and, unless the item stacks or comes out as a note, to free inventory
+    // slots. Returns -1 for the "Withdraw-X" prompt, whose amount is typed after the click. When the
+    // bank or inventory cannot be read, a numbered option counts as its number and an All option as
+    // UNKNOWN_AMOUNT. Call on the client thread.
     static int withdrawAmount(Client client, int itemId, String option)
     {
         int quantity = withdrawQuantity(option);
-        if (quantity >= 0)
-        {
-            return quantity;
-        }
-        boolean allButOne = "Withdraw-All-but-1".equalsIgnoreCase(option);
-        if (!allButOne && !"Withdraw-All".equalsIgnoreCase(option))
+        boolean allButOne = quantity < 0 && "Withdraw-All-but-1".equalsIgnoreCase(option);
+        if (quantity < 0 && !allButOne && !"Withdraw-All".equalsIgnoreCase(option))
         {
             return -1;
         }
@@ -178,7 +176,7 @@ final class MenuText
         ItemContainer inventory = client.getItemContainer(InventoryID.INV);
         if (bank == null || inventory == null)
         {
-            return UNKNOWN_AMOUNT;
+            return quantity >= 0 ? quantity : UNKNOWN_AMOUNT;
         }
 
         int amount = allButOne ? -1 : 0;
@@ -192,6 +190,10 @@ final class MenuText
         if (amount <= 0)
         {
             return 0;
+        }
+        if (quantity >= 0)
+        {
+            amount = Math.min(amount, quantity);
         }
 
         ItemComposition definition = client.getItemDefinition(itemId);

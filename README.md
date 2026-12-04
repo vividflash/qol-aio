@@ -106,7 +106,8 @@ limit for that tier, worked out from your scroll case unlocks.
   bottom of the menu (below `Walk here`) so the `Take` wins the left-click.
   Default on.
 - **Take first: item exclusions**: items whose `Take` does not trigger the swap.
-  Default `Bones`, which matches plain Bones only.
+  When an excluded drop sits above a wanted one, the wanted `Take` gets the
+  left-click. Default `Bones`, which matches plain Bones only.
 - **Take first: monster exclusions**: NPC names exempted from the swap, taking
   priority over the monster list. Default empty.
 - **Take first: monster list**: NPC names with `*` wildcards, comma or newline
@@ -205,9 +206,9 @@ out. Nothing shows while you carry no matching potion.
   `hops`, `bush`, `tree`, `fruit tree`, `vine` or `cactus`. Misclicking the
   stone the Ardougne tool leprechaun stands on (or the patch beside him) while
   noting produce just walks you over and fizzles; removing the entries stops
-  that and cuts menu clutter. Saplings are exempt from this rule (planting is
-  legit) and are instead blocked on the scenery in **Farm produce guard:
-  scenery**. Default on.
+  that and cuts menu clutter. Seeds and saplings are exempt from this rule
+  (planting is legit); saplings are instead blocked on the scenery in **Farm
+  produce guard: scenery**. Default on.
 - **Farm produce guard: list**: comma-separated item names with `*` wildcards.
   The default covers crops, herbs, fruit and `Grimy*` herbs.
 - **Farm produce guard: scenery**: comma-separated object names with `*`

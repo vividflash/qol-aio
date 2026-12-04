@@ -175,7 +175,7 @@ public class GiantsFoundryTempFeature implements Feature
     @Subscribe
     public void onConfigChanged(ConfigChanged event)
     {
-        if (QolConfig.GROUP.equals(event.getGroup()))
+        if (QolConfig.GROUP.equals(event.getGroup()) && "foundryOverworkGuard".equals(event.getKey()))
         {
             boolean was = overworkGuard;
             overworkGuard = config.foundryOverworkGuard();
@@ -249,8 +249,13 @@ public class GiantsFoundryTempFeature implements Feature
     @Subscribe
     public void onMenuOptionClicked(MenuOptionClicked event)
     {
+        // Away from the Foundry HUD, or with both guards off, there is nothing to block or latch.
+        if (!hudLoaded)
+        {
+            return;
+        }
         MenuAction type = event.getMenuEntry().getType();
-        if (!OBJECT_OPTIONS.contains(type))
+        if (!OBJECT_OPTIONS.contains(type) || (!overworkGuard && !config.foundryTempGuard()))
         {
             return;
         }
@@ -261,11 +266,12 @@ public class GiantsFoundryTempFeature implements Feature
             if (isTemperatureAction(option))
             {
                 // Heating or cooling ends the work cycle, so the next station click starts fresh.
+                // The open flag goes too, or a window that closes on the next tick re-arms the latch.
                 if (bonusExpired && log.isDebugEnabled())
                 {
                     log.debug("[foundry] latch cleared by '{}'", option);
                 }
-                bonusExpired = false;
+                resetOverworkTracking();
             }
             return;
         }

@@ -71,6 +71,8 @@ public class PotionRedrinkGuardFeature implements Feature
     // re-classified on every client tick.
     private String lastDrinkTarget;
     private Skill lastDrinkSkill;
+    // Whether the last Drink target also boosts Defence (bastion, battlemage).
+    private boolean lastDrinkAlsoDefence;
 
     @Override
     public void startUp()
@@ -93,7 +95,7 @@ public class PotionRedrinkGuardFeature implements Feature
     @Subscribe
     public void onConfigChanged(ConfigChanged event)
     {
-        if (QolConfig.GROUP.equals(event.getGroup()))
+        if (QolConfig.GROUP.equals(event.getGroup()) && event.getKey() != null && event.getKey().startsWith("noMisclickRepot"))
         {
             boolean wasEnabled = enabled;
             loadConfig();
@@ -200,7 +202,9 @@ public class PotionRedrinkGuardFeature implements Feature
         if (!target.equals(lastDrinkTarget))
         {
             lastDrinkTarget = target;
-            lastDrinkSkill = boostedSkill(Text.removeTags(target).toLowerCase(Locale.ROOT));
+            String name = Text.removeTags(target).toLowerCase(Locale.ROOT);
+            lastDrinkSkill = boostedSkill(name);
+            lastDrinkAlsoDefence = name.contains("bastion") || name.contains("battlemage");
         }
         Skill skill = lastDrinkSkill;
         if (skill == null)
@@ -211,12 +215,18 @@ public class PotionRedrinkGuardFeature implements Feature
         int boosted = client.getBoostedSkillLevel(skill);
         int real = client.getRealSkillLevel(skill);
         // Still boosted by at least the margin -> re-potting now is wasteful.
-        return boosted - real >= threshold;
+        if (boosted - real < threshold)
+        {
+            return false;
+        }
+        // Bastion and battlemage also boost Defence: keep Drink while Defence has dropped below the margin.
+        return !lastDrinkAlsoDefence
+            || client.getBoostedSkillLevel(Skill.DEFENCE) - client.getRealSkillLevel(Skill.DEFENCE) >= threshold;
     }
 
-    // Maps a potion name to the single skill it boosts, for the potions where a single-skill boost
-    // makes early re-potting a clear waste. Combo potions that boost several skills are
-    // intentionally left out (ambiguous).
+    // Maps a potion name to the skill it boosts, for the potions where a boost makes early re-potting
+    // a clear waste. Bastion and battlemage map to their main skill; shouldRemove also checks their
+    // Defence boost. Other combo potions that boost several skills are left out (ambiguous).
     private Skill boostedSkill(String name)
     {
         if (name.contains("ranging potion") || name.contains("bastion") || name.contains("divine ranging")

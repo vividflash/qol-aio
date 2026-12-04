@@ -39,6 +39,7 @@ import net.runelite.api.MenuEntry;
 import net.runelite.api.events.ClientTick;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.widgets.Widget;
+import net.runelite.client.callback.ClientThread;
 import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
@@ -73,6 +74,9 @@ public class NoUseFarmProduceOnMiscFeature implements Feature
     // rule must never catch them ("Apple*" in the produce list would otherwise
     // block "Apple sapling -> Fruit tree patch"). They get the scenery rule.
     private static final Pattern SAPLING_PATTERN = Pattern.compile("^.* sapling$");
+    // Seeds are planted on patches too, and every produce entry ("Whiteberr*") also matches its
+    // own seed ("Whiteberry seed"), so seeds are never caught by the produce rule.
+    private static final Pattern SEED_PATTERN = Pattern.compile("^.* seed$");
 
     private List<Pattern> producePatterns = List.of();
     private List<Pattern> sceneryPatterns = List.of();
@@ -94,6 +98,9 @@ public class NoUseFarmProduceOnMiscFeature implements Feature
 
     @Inject
     private Client client;
+
+    @Inject
+    private ClientThread clientThread;
 
     @Inject
     private EventBus eventBus;
@@ -125,7 +132,9 @@ public class NoUseFarmProduceOnMiscFeature implements Feature
         if (QolConfig.GROUP.equals(event.getGroup())
             && (event.getKey().startsWith("noUsePlantsOnStone") || "noUseSaplingsOnSceneryList".equals(event.getKey())))
         {
-            reload();
+            // On the client thread, so the cached item verdict cannot be refilled from the
+            // old list between its reset and the new list being assigned.
+            clientThread.invoke(this::reload);
         }
     }
 
@@ -223,6 +232,10 @@ public class NoUseFarmProduceOnMiscFeature implements Feature
             if (SAPLING_PATTERN.matcher(name).matches())
             {
                 itemRule = sceneryPatterns.isEmpty() ? RULE_NONE : RULE_SAPLING;
+            }
+            else if (SEED_PATTERN.matcher(name).matches())
+            {
+                itemRule = RULE_NONE;
             }
             else
             {

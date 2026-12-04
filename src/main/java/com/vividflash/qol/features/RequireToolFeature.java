@@ -154,11 +154,11 @@ public class RequireToolFeature implements Feature
         ItemID.ABYSSAL_LANTERN_REDWOOD
     );
 
-    private static final Set<String> CUT_OVERRIDES = new HashSet<>(Set.of("Sulliuscep"));
-    private static final Set<String> CHOP_OVERRIDES = new HashSet<>(Set.of(
+    private static final Set<String> CUT_OVERRIDES = Set.of("Sulliuscep");
+    private static final Set<String> CHOP_OVERRIDES = Set.of(
         "Jungle Bush", "Pineapple plant", "Vines", "Tendrils", "Bruma roots",
         "Rotten sapling", "Sapling", "Thick vine", "Thick vines", "Corrupt Phren Roots", "Phren Roots"
-    ));
+    );
 
     private static final Set<MenuAction> NPC_OPTION_TYPES = Set.of(
         MenuAction.NPC_FIRST_OPTION, MenuAction.NPC_SECOND_OPTION, MenuAction.NPC_THIRD_OPTION,
@@ -256,9 +256,23 @@ public class RequireToolFeature implements Feature
     @Subscribe
     public void onConfigChanged(ConfigChanged event)
     {
-        if (QolConfig.GROUP.equals(event.getGroup()))
+        if (!QolConfig.GROUP.equals(event.getGroup()))
         {
-            loadConfig();
+            return;
+        }
+        switch (event.getKey())
+        {
+            case "requireAxeToChop":
+            case "requirePickaxeToMine":
+            case "requireFishingTool":
+            case "harpoonBareHanded":
+                loadConfig();
+                // refreshCarried skips its scans while every tool setting is off, so the
+                // carried state is rebuilt from the cached items when one is turned on.
+                clientThread.invoke(this::refreshCarried);
+                break;
+            default:
+                break;
         }
     }
 
@@ -317,6 +331,11 @@ public class RequireToolFeature implements Feature
 
     private void refreshCarried()
     {
+        // Nothing reads the carried state while every tool setting is off.
+        if (!requireAxe && !requirePickaxe && !requireFishing)
+        {
+            return;
+        }
         boolean wasAxe = hasAxe;
         boolean wasPickaxe = hasPickaxe;
         hasAxe = carriesAny(AXE_IDS);

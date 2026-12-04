@@ -119,7 +119,7 @@ public class QuestIngredientProtectionFeature implements Feature
     @Subscribe
     public void onConfigChanged(ConfigChanged event)
     {
-        if (QolConfig.GROUP.equals(event.getGroup()))
+        if (QolConfig.GROUP.equals(event.getGroup()) && "questFoodGuard".equals(event.getKey()))
         {
             boolean wasEnabled = enabled;
             enabled = config.questFoodGuard();

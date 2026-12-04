@@ -40,6 +40,7 @@ import net.runelite.api.events.ScriptCallbackEvent;
 import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
+import net.runelite.client.util.Text;
 
 // Blocks known spam game messages (e.g. "not enough inventory space", "spellbook reordering
 // enabled/disabled") via the "chatFilterCheck" script callback, which fires right before a message
@@ -147,7 +148,13 @@ public class ChatSpamFilterFeature implements Feature
             return;
         }
 
-        String message = ((String) objectStack[objectStackSize - 1]).toLowerCase(Locale.ROOT);
+        // Colour tags can split a visible phrase, so match against the text the player sees.
+        String raw = (String) objectStack[objectStackSize - 1];
+        if (raw.indexOf('<') >= 0)
+        {
+            raw = Text.removeTags(raw);
+        }
+        String message = raw.toLowerCase(Locale.ROOT);
         boolean blocked = false;
         for (String phrase : phrases)
         {

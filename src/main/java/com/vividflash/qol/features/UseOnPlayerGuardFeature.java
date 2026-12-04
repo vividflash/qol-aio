@@ -42,6 +42,7 @@ import net.runelite.api.MenuEntry;
 import net.runelite.api.events.ClientTick;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.widgets.Widget;
+import net.runelite.client.callback.ClientThread;
 import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
@@ -58,6 +59,9 @@ public class UseOnPlayerGuardFeature implements Feature
 {
     @Inject
     private Client client;
+
+    @Inject
+    private ClientThread clientThread;
 
     @Inject
     private EventBus eventBus;
@@ -97,7 +101,9 @@ public class UseOnPlayerGuardFeature implements Feature
         if (QolConfig.GROUP.equals(event.getGroup())
             && ("useItemNoUsePlayer".equals(event.getKey()) || "noUsePlayerWhitelist".equals(event.getKey())))
         {
-            reload();
+            // On the client thread, so the cached item verdict cannot be refilled from the
+            // old list between its reset and the new list being assigned.
+            clientThread.invoke(this::reload);
         }
     }
 

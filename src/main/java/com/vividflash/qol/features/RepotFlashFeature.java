@@ -306,6 +306,10 @@ public class RepotFlashFeature implements Feature
             {
                 resyncPoisonMode();
             }
+            if (!inventoryLoaded && anyWarningEnabled())
+            {
+                loadInventory(client.getItemContainer(InventoryID.INV));
+            }
             updateFlash();
         });
     }
@@ -352,6 +356,12 @@ public class RepotFlashFeature implements Feature
         {
             return;
         }
+        if (!anyWarningEnabled())
+        {
+            // Rescanned once a warning is switched back on.
+            inventoryLoaded = false;
+            return;
+        }
         loadInventory(event.getItemContainer());
         // Recompute right away so the next dose (a new item id) keeps
         // flashing without a one-tick gap.
@@ -361,15 +371,27 @@ public class RepotFlashFeature implements Feature
     @Subscribe
     public void onGameTick(GameTick event)
     {
-        if (!inventoryLoaded)
-        {
-            loadInventory(client.getItemContainer(InventoryID.INV));
-        }
         if (trackedPoisonMode != poisonMode)
         {
             resyncPoisonMode();
         }
+        if (!anyWarningEnabled())
+        {
+            return;
+        }
+        if (!inventoryLoaded)
+        {
+            loadInventory(client.getItemContainer(InventoryID.INV));
+        }
         updateFlash();
+    }
+
+    // Effect states keep tracking with every warning off; only the inventory scan and the flash
+    // rebuild pause.
+    private boolean anyWarningEnabled()
+    {
+        return antifireEnabled || superAntifireEnabled || poisonMode != PoisonFlashMode.OFF
+            || overloadEnabled || menaphiteEnabled || absorptionEnabled;
     }
 
     // Switching the poison dropdown re-reads immunity from the raw varp so the state doesn't keep
@@ -575,7 +597,7 @@ public class RepotFlashFeature implements Feature
         // Keep flashing for a grace window after expiry, which is when the
         // repot matters most, unless the effect was never active.
         return state.expiredAtTick >= 0
-            && client.getTickCount() - state.expiredAtTick <= graceTicks;
+            && client.getTickCount() - state.expiredAtTick < graceTicks;
     }
 
     private static int secondsToTicks(int seconds)
@@ -702,14 +724,16 @@ public class RepotFlashFeature implements Feature
         return first ? border1 : border2;
     }
 
-    // Name match bits per item id, cached so a name is classified once.
+    // Name match bits per item id, cached so a name is classified once. Noted potions keep the
+    // potion's name but cannot be drunk, so they never match.
     private int itemMatches(int itemId)
     {
         Integer cached = itemMatches.get(itemId);
         if (cached == null)
         {
             ItemComposition composition = client.getItemDefinition(itemId);
-            cached = composition == null ? 0 : nameMatches(composition.getName().toLowerCase(Locale.ROOT));
+            cached = composition == null || composition.getNote() != -1
+                ? 0 : nameMatches(composition.getName().toLowerCase(Locale.ROOT));
             itemMatches.put(itemId, cached);
         }
         return cached;

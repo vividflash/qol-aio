@@ -138,10 +138,15 @@ public class AlchProtectFeature implements Feature
     @Override
     public void shutDown()
     {
-        showHidden();
+        // shutDown runs on the EDT. Ending the selection and releasing the slots on the client
+        // thread keeps a hide pass that is running right now from re-hiding slots after the release.
+        clientThread.invoke(() ->
+        {
+            mode = AlchMode.NONE;
+            hidePending = false;
+            showHidden();
+        });
         eventBus.unregister(this);
-        mode = AlchMode.NONE;
-        hidePending = false;
     }
 
     private boolean isAlching()
@@ -417,7 +422,8 @@ public class AlchProtectFeature implements Feature
         StringBuilder newIds = log.isDebugEnabled() ? new StringBuilder() : null;
         for (Widget item : items)
         {
-            if (item.isHidden() || item.getItemId() <= 0)
+            // getChildren() is a sparse array, so a slot can be null.
+            if (item == null || item.isHidden() || item.getItemId() <= 0)
             {
                 continue;
             }
@@ -442,6 +448,10 @@ public class AlchProtectFeature implements Feature
         if (!protectList.isEmpty() && protectList.contains(Text.removeTags(item.getName()).toLowerCase(Locale.ROOT)))
         {
             return true;
+        }
+        if (!protectCollectionLog && !protectUntradeables)
+        {
+            return false;
         }
 
         // getLinkedNoteId() points both ways: on a noted item it gives the

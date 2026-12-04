@@ -36,6 +36,7 @@ import net.runelite.api.Menu;
 import net.runelite.api.MenuAction;
 import net.runelite.api.MenuEntry;
 import net.runelite.api.events.PostMenuSort;
+import net.runelite.client.callback.ClientThread;
 import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
@@ -71,6 +72,9 @@ public class TakeBeforeAttackFeature implements Feature
     private Client client;
 
     @Inject
+    private ClientThread clientThread;
+
+    @Inject
     private EventBus eventBus;
 
     @Inject
@@ -99,7 +103,8 @@ public class TakeBeforeAttackFeature implements Feature
     {
         if (QolConfig.GROUP.equals(event.getGroup()) && event.getKey().startsWith("takeBeforeAttack"))
         {
-            reload();
+            // The lists and verdict caches are read by the menu handler on the client thread.
+            clientThread.invoke(this::reload);
         }
     }
 
@@ -152,6 +157,22 @@ public class TakeBeforeAttackFeature implements Feature
             attackMoved = false;
             return;
         }
+        // An excluded drop (plain Bones) can sit above a wanted one: lift the topmost wanted Take
+        // to the top so it wins the left-click instead of the excluded drop.
+        int top = entries.length - 1;
+        if (isGroundTake(entries[top]) && !isTake(entries[top]))
+        {
+            for (int i = top - 1; i >= attackCount; i--)
+            {
+                if (isTake(entries[i]))
+                {
+                    MenuEntry wanted = entries[i];
+                    System.arraycopy(entries, i + 1, entries, i, top - i);
+                    entries[top] = wanted;
+                    break;
+                }
+            }
+        }
         if (!attackMoved)
         {
             attackMoved = true;
@@ -165,10 +186,16 @@ public class TakeBeforeAttackFeature implements Feature
 
     private boolean isTargetAttack(MenuEntry entry)
     {
-        if (entry.getType() != MenuAction.NPC_FIRST_OPTION
-            && entry.getType() != MenuAction.NPC_SECOND_OPTION)
+        switch (entry.getType())
         {
-            return false;
+            case NPC_FIRST_OPTION:
+            case NPC_SECOND_OPTION:
+            case NPC_THIRD_OPTION:
+            case NPC_FOURTH_OPTION:
+            case NPC_FIFTH_OPTION:
+                break;
+            default:
+                return false;
         }
         if (!"attack".equalsIgnoreCase(untagged(entry.getOption())))
         {
@@ -186,7 +213,8 @@ public class TakeBeforeAttackFeature implements Feature
         return lastAttackVerdict;
     }
 
-    private boolean isTake(MenuEntry entry)
+    // A Take on any ground item, excluded or not.
+    private boolean isGroundTake(MenuEntry entry)
     {
         MenuAction type = entry.getType();
         boolean groundItem = type == MenuAction.GROUND_ITEM_FIRST_OPTION
@@ -194,7 +222,12 @@ public class TakeBeforeAttackFeature implements Feature
             || type == MenuAction.GROUND_ITEM_THIRD_OPTION
             || type == MenuAction.GROUND_ITEM_FOURTH_OPTION
             || type == MenuAction.GROUND_ITEM_FIFTH_OPTION;
-        if (!groundItem || !"take".equalsIgnoreCase(untagged(entry.getOption())))
+        return groundItem && "take".equalsIgnoreCase(untagged(entry.getOption()));
+    }
+
+    private boolean isTake(MenuEntry entry)
+    {
+        if (!isGroundTake(entry))
         {
             return false;
         }

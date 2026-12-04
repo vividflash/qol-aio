@@ -166,7 +166,8 @@ public class SoundEffectMutesFeature implements Feature
     @Subscribe
     public void onConfigChanged(ConfigChanged event)
     {
-        if (QolConfig.GROUP.equals(event.getGroup()))
+        // Every mute setting key starts with "mute".
+        if (QolConfig.GROUP.equals(event.getGroup()) && event.getKey() != null && event.getKey().startsWith("mute"))
         {
             rebuild();
         }

@@ -92,7 +92,7 @@ public class NoEmptyPotionFeature implements Feature
     @Subscribe
     public void onConfigChanged(ConfigChanged event)
     {
-        if (QolConfig.GROUP.equals(event.getGroup()))
+        if (QolConfig.GROUP.equals(event.getGroup()) && "noEmptyPotion".equals(event.getKey()))
         {
             boolean wasEnabled = enabled;
             enabled = config.noEmptyPotion();

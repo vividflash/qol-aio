@@ -124,6 +124,10 @@ public class InstanceExitGuardFeature implements Feature
     private List<Pattern> whitelist = List.of();
     private List<Pattern> objectOptions = List.of();
     private List<Pattern> itemOptions = List.of();
+    // Option text -> leave verdict, per option kind, so each option is matched once per settings
+    // change instead of on every menu build. Cleared by reload.
+    private final Map<String, Boolean> objectOptionVerdicts = new HashMap<>();
+    private final Map<String, Boolean> itemOptionVerdicts = new HashMap<>();
 
     @Override
     public void startUp()
@@ -192,8 +196,12 @@ public class InstanceExitGuardFeature implements Feature
     {
         if (QolConfig.GROUP.equals(event.getGroup()) && event.getKey().startsWith("deprioLeave"))
         {
-            reload();
-            valuableLootDirty = true;
+            // The menu handlers read these settings and caches on the client thread.
+            clientThread.invoke(() ->
+            {
+                reload();
+                valuableLootDirty = true;
+            });
         }
     }
 
@@ -401,23 +409,34 @@ public class InstanceExitGuardFeature implements Feature
         MenuAction type = entry.getType();
         if (OBJECT_OPTIONS.contains(type))
         {
-            return matchesOption(objectOptions, entry.getOption());
+            return cachedMatch(objectOptionVerdicts, objectOptions, entry.getOption());
         }
         if (WIDGET_OPTIONS.contains(type))
         {
-            return matchesOption(itemOptions, entry.getOption());
+            return cachedMatch(itemOptionVerdicts, itemOptions, entry.getOption());
         }
         return false;
     }
 
-    // Option patterns are case-insensitive, so the raw option is matched as-is on this per-frame
-    // path; tags are stripped only when present.
-    private static boolean matchesOption(List<Pattern> patterns, String option)
+    private static boolean cachedMatch(Map<String, Boolean> verdicts, List<Pattern> patterns, String option)
     {
         if (option == null)
         {
             return false;
         }
+        Boolean verdict = verdicts.get(option);
+        if (verdict == null)
+        {
+            verdict = matchesOption(patterns, option);
+            verdicts.put(option, verdict);
+        }
+        return verdict;
+    }
+
+    // Option patterns are case-insensitive, so the raw option is matched as-is; tags are stripped
+    // only when present.
+    private static boolean matchesOption(List<Pattern> patterns, String option)
+    {
         String cleaned = (option.indexOf('<') >= 0 ? Text.removeTags(option) : option).trim();
         for (Pattern pattern : patterns)
         {
@@ -506,6 +525,10 @@ public class InstanceExitGuardFeature implements Feature
             {
                 return true;
             }
+            if (whitelist.isEmpty())
+            {
+                return false;
+            }
             ItemComposition item = itemManager.getItemComposition(itemId);
             return item != null && matchesAny(whitelist, item.getName());
         }
@@ -544,5 +567,7 @@ public class InstanceExitGuardFeature implements Feature
         whitelist = MenuText.globList(config.deprioLeaveWhitelist());
         objectOptions = MenuText.globList(config.deprioLeaveOptions(), Pattern.CASE_INSENSITIVE);
         itemOptions = MenuText.globList(config.deprioLeaveItemOptions(), Pattern.CASE_INSENSITIVE);
+        objectOptionVerdicts.clear();
+        itemOptionVerdicts.clear();
     }
 }

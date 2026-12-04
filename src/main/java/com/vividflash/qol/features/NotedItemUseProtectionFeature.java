@@ -40,9 +40,6 @@ import net.runelite.api.MenuEntry;
 import net.runelite.api.NPC;
 import net.runelite.api.NPCComposition;
 import net.runelite.api.ObjectComposition;
-import net.runelite.api.Scene;
-import net.runelite.api.Tile;
-import net.runelite.api.TileObject;
 import net.runelite.api.WorldView;
 import net.runelite.api.events.ClientTick;
 import net.runelite.api.gameval.InterfaceID;
@@ -57,8 +54,8 @@ import net.runelite.client.util.Text;
 // the named service NPCs, GE booth/table allowance, a free-text custom list, and treats looting
 // bag/rune pouch notes as eligible trigger items.
 //
-// An object the scene lookup cannot resolve keeps its entry, so an unreadable scene widens what
-// stays clickable instead of narrowing it.
+// An object on another world view (a boat) or whose definition cannot be read keeps its entry, so a
+// failed lookup widens what stays clickable instead of narrowing it.
 @Slf4j
 @Singleton
 public class NotedItemUseProtectionFeature implements Feature
@@ -234,11 +231,14 @@ public class NotedItemUseProtectionFeature implements Feature
 
         if (action == MenuAction.WIDGET_TARGET_ON_GAME_OBJECT)
         {
-            // An object that cannot be looked up keeps its entry: the guard would otherwise
-            // take Use off a bank the tile search does not reach, and there is no
-            // message to tell the player why.
-            TileObject object = locateTileObject(entry.getParam0(), entry.getParam1(), entry.getIdentifier());
-            ObjectComposition composition = object != null ? client.getObjectDefinition(object.getId()) : null;
+            // The entry's identifier is the object id. An object on another world view (a boat)
+            // or with no definition keeps its entry, since there is no message to tell the
+            // player why Use is gone.
+            if (entry.getWorldViewId() != WorldView.TOPLEVEL)
+            {
+                return true;
+            }
+            ObjectComposition composition = client.getObjectDefinition(entry.getIdentifier());
             return composition == null || isBankLikeObject(composition);
         }
 
@@ -254,63 +254,6 @@ public class NotedItemUseProtectionFeature implements Feature
         }
 
         return true;
-    }
-
-    // The scene object a menu entry's coordinates point at, or null when it cannot be addressed.
-    // getTiles() is the 104-wide array, while an extended scene runs to 184 and a menu entry can
-    // belong to a world view whose coordinates do not index this scene at all, so the indices are
-    // range-checked before use.
-    private TileObject locateTileObject(int sceneX, int sceneY, int objectId)
-    {
-        WorldView worldView = client.getTopLevelWorldView();
-        Scene scene = worldView != null ? worldView.getScene() : null;
-        if (scene == null)
-        {
-            return null;
-        }
-
-        Tile[][][] tiles = scene.getTiles();
-        int plane = worldView.getPlane();
-        if (plane < 0 || plane >= tiles.length
-            || sceneX < 0 || sceneX >= tiles[plane].length
-            || sceneY < 0 || sceneY >= tiles[plane][sceneX].length)
-        {
-            return null;
-        }
-
-        Tile tile = tiles[plane][sceneX][sceneY];
-        if (tile == null)
-        {
-            return null;
-        }
-
-        TileObject[] gameObjects = tile.getGameObjects();
-        if (gameObjects != null)
-        {
-            for (TileObject candidate : gameObjects)
-            {
-                if (candidate != null && candidate.getId() == objectId)
-                {
-                    return candidate;
-                }
-            }
-        }
-        // Decorative and ground objects are searched too: some bank furniture is not a
-        // game object or a wall object.
-        if (hasId(tile.getWallObject(), objectId))
-        {
-            return tile.getWallObject();
-        }
-        if (hasId(tile.getDecorativeObject(), objectId))
-        {
-            return tile.getDecorativeObject();
-        }
-        return hasId(tile.getGroundObject(), objectId) ? tile.getGroundObject() : null;
-    }
-
-    private static boolean hasId(TileObject object, int objectId)
-    {
-        return object != null && object.getId() == objectId;
     }
 
     private boolean matchesNameOrBankAction(String name, String[] actions, String[] knownNames)
