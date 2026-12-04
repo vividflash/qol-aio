@@ -820,6 +820,18 @@ public interface QolConfig extends Config
     }
 
     @ConfigItem(
+        keyName = "alchProtectImplingJars",
+        name = "Protect impling jars",
+        description = "Filled jars only.",
+        section = alchProtectSection,
+        position = 35
+    )
+    default boolean alchProtectImplingJars()
+    {
+        return true;
+    }
+
+    @ConfigItem(
         keyName = "alchProtectList",
         name = "Protected items",
         description = "Comma-separated item names.",

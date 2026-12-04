@@ -106,6 +106,7 @@ public class AlchProtectFeature implements Feature
     // Config cached on start and on change; read on every inventory redraw.
     private volatile boolean enabled;
     private volatile boolean protectUntradeables;
+    private volatile boolean protectImplingJars;
     private volatile boolean protectCollectionLog;
     private volatile Set<String> protectList = new HashSet<>();
 
@@ -117,12 +118,13 @@ public class AlchProtectFeature implements Feature
     {
         enabled = config.alchProtect();
         protectUntradeables = config.alchProtectUntradeables();
+        protectImplingJars = config.alchProtectImplingJars();
         protectCollectionLog = config.alchProtectCollectionLog();
         protectList = parseProtectList(config.alchProtectList());
         if (log.isDebugEnabled())
         {
-            log.debug("[config] enabled={} untradeables={} collectionLog={} list={}",
-                enabled, protectUntradeables, protectCollectionLog, config.alchProtectList());
+            log.debug("[config] enabled={} untradeables={} implingJars={} collectionLog={} list={}",
+                enabled, protectUntradeables, protectImplingJars, protectCollectionLog, config.alchProtectList());
         }
         eventBus.register(this);
         // If the plugin starts while already logged in, the cache is available now.
@@ -167,6 +169,12 @@ public class AlchProtectFeature implements Feature
         if ("alchProtectUntradeables".equals(key))
         {
             protectUntradeables = config.alchProtectUntradeables();
+            rehideIfAlching();
+            return;
+        }
+        if ("alchProtectImplingJars".equals(key))
+        {
+            protectImplingJars = config.alchProtectImplingJars();
             rehideIfAlching();
             return;
         }
@@ -445,7 +453,14 @@ public class AlchProtectFeature implements Feature
     private boolean shouldProtect(int itemId)
     {
         ItemComposition item = itemManager.getItemComposition(itemId);
-        if (!protectList.isEmpty() && protectList.contains(Text.removeTags(item.getName()).toLowerCase(Locale.ROOT)))
+        String name = Text.removeTags(item.getName()).toLowerCase(Locale.ROOT);
+        if (!protectList.isEmpty() && protectList.contains(name))
+        {
+            return true;
+        }
+        // Filled jars are "<Type> impling jar"; the empty one is plain "Impling jar". Noted jars
+        // keep the name.
+        if (protectImplingJars && name.endsWith(" impling jar"))
         {
             return true;
         }
