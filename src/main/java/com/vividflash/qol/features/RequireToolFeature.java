@@ -58,7 +58,7 @@ import net.runelite.client.util.Text;
 
 // Removes "Chop"/"Cut" on trees (and a few tree-like objects) when no axe is equipped/carried, and
 // "Mine" on rocks when no pickaxe is equipped/carried. A "require fishing tool" toggle covers
-// fishing spots, per the wiki's Fishing equipment table: Net (small net), Big Net, Bait (rod/oily
+// fishing spots, per the wiki's Fishing equipment table: Small Net, Big Net, Bait (rod/oily
 // rod or their pearl versions), Lure (fly rod or pearl fly rod), Rod (barbarian rod/pearl barbarian
 // rod), Fish (karambwan vessel), Cage (lobster pot), and Harpoon.
 //

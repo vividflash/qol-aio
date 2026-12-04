@@ -92,8 +92,8 @@ limit for that tier, worked out from your scroll case unlocks.
   removed, the options stay in the right-click menu. Default on.
 - **Item/spell options**: inventory, equipment and spell options that are
   moved, with `*` wildcards. Default `break,nardah`.
-- **Loot value over**: a ground item or stack counts as valuable when its price
-  times quantity reaches this value. Default `10000000`.
+- **Loot value at least**: a ground item or stack counts as valuable when its
+  price times quantity reaches this value. Default `10000000`.
 - **Loot whitelist**: item names that always count, with `*` wildcards.
   Default `*(elite), *(hard), *(master), Twisted bow`.
 - **Object options**: object menu options that are moved, with `*` wildcards.

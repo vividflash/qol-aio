@@ -62,14 +62,14 @@ import net.runelite.client.util.Text;
 // - Bonus-window overwork (foundryOverworkGuard): during a stage a periodic bonus ("sweetspot")
 //   window opens; clicking the station once more inside it grants extra progress, but clicking
 //   after it has closed overworks the metal for negative progress. Once the window has been seen to
-//   open and then close, the next station click is consumed until the following action resets the
-//   cycle.
+//   open and then close, the next station click is consumed once; the latch clears on that click, on
+//   a heat or cool action, or when a new window opens.
 //
 // Everything is fail-open: a click is only consumed when the stage, its required band and the
 // current temperature are all unambiguously known (mismatch block), or when the bonus window was
-// observed to close (overwork block). Any unreadable widget/varbit lets the click through. Heating
-// and quenching are never matched, since those are the actions that bring the preform back into the
-// band a block is complaining about.
+// observed to close (overwork block). Any unreadable widget/varbit lets the click through. Heating,
+// cooling and quenching are never matched, since those are the actions that bring the preform back
+// into the band a block is complaining about.
 @Slf4j
 @Singleton
 public class GiantsFoundryTempFeature implements Feature
@@ -330,7 +330,7 @@ public class GiantsFoundryTempFeature implements Feature
         bonusExpired = false;
     }
 
-    // The three station actions the guards apply to. Heating and quenching are excluded on purpose:
+    // The three station actions the guards apply to. Heating, cooling and quenching are excluded on purpose:
     // they change the temperature rather than work the metal, and blocking them would leave no way
     // out of a band mismatch.
     private boolean isForgeAction(String option)

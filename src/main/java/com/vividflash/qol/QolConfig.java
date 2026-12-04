@@ -335,7 +335,7 @@ public interface QolConfig extends Config
     @ConfigItem(
         keyName = "easyUnnote",
         name = "Noted item Use protection",
-        description = "Noted item selected: keeps Use only on bank-related NPCs and objects, and removes Examine entries.",
+        description = "Noted item selected: removes Use on players, ground items and NPCs and objects that are not bank related, plus their Examine entries.",
         section = useSection,
         position = 40
     )
@@ -922,7 +922,7 @@ public interface QolConfig extends Config
 
     @ConfigItem(
         keyName = "deprioLeaveLootValue",
-        name = "Loot value over",
+        name = "Loot value at least",
         description = "Per ground item or stack.",
         section = deprioLeaveSection,
         position = 30
