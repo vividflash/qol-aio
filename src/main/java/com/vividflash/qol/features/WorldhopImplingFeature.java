@@ -100,6 +100,10 @@ public class WorldhopImplingFeature implements Feature
         }
 
         NPC impling = findGuardedImpling();
+        if (log.isDebugEnabled() && impling == null)
+        {
+            log.debug("[impling] world-hop allowed, no listed impling in the scene");
+        }
         if (impling != null)
         {
             event.consume();
@@ -125,8 +129,14 @@ public class WorldhopImplingFeature implements Feature
 
         String option = Text.removeTags(event.getMenuOption()).toLowerCase(Locale.ROOT);
         // World-switcher list entries use "Switch"; the logout panel uses similar wording.
-        return option.equals("switch") || option.startsWith("switch to") || option.contains("hop-to")
+        boolean hop = option.equals("switch") || option.startsWith("switch to") || option.contains("hop-to")
             || option.contains("world-hop");
+        if (log.isDebugEnabled())
+        {
+            log.debug("[impling] switcher click option={} target={} action={} hop={}",
+                event.getMenuOption(), event.getMenuTarget(), event.getMenuAction(), hop);
+        }
+        return hop;
     }
 
     private NPC findGuardedImpling()

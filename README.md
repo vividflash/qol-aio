@@ -109,6 +109,15 @@ limit for that tier, worked out from your scroll case unlocks.
 - **Mute teleport sounds**: default off.
 - **Mute town crier**: default off.
 
+**Implings**
+
+- **Block world-hop near impling**: blocks world switcher hops while an
+  impling from **Block world-hop: impling types** is in the loaded scene.
+  Default on.
+- **Block world-hop: impling types**: comma-separated names with `*` wildcards.
+  Default `Dragon impling, Lucky impling, Crystal impling, Ninja impling,
+  Magpie impling`.
+
 **Instance exit guard**
 
 - **Instance exit guard**: while valuable loot is on the ground inside an
@@ -221,12 +230,6 @@ out. Nothing shows while you carry no matching potion.
 
 - **Block sarcophagus**: blocks `Open` on the Pyramid Plunder sarcophagus.
   Default off.
-- **Block world-hop near impling**: blocks world switcher hops while an
-  impling from **Block world-hop: impling types** is in the loaded scene.
-  Default on.
-- **Block world-hop: impling types**: comma-separated names with `*` wildcards.
-  Default `Dragon impling, Lucky impling, Crystal impling, Ninja impling,
-  Magpie impling`.
 - **Giants' Foundry overwork guard**: blocks the next click on a station once
   its bonus window has opened and closed, until a new bonus window opens or
   you heat or cool the preform. Default on.

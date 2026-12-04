@@ -127,6 +127,14 @@ public interface QolConfig extends Config
     String safetySection = "safetySection";
 
     @ConfigSection(
+        name = "Implings",
+        description = "",
+        position = 75,
+        closedByDefault = true
+    )
+    String implingsSection = "implingsSection";
+
+    @ConfigSection(
         name = "Instance exit guard",
         description = "",
         position = 80,
@@ -900,8 +908,8 @@ public interface QolConfig extends Config
         keyName = "worldhopImplingGuard",
         name = "Block world-hop near impling",
         description = "Blocks the world switcher while a selected impling is in the loaded scene.",
-        section = safetySection,
-        position = 20
+        section = implingsSection,
+        position = 10
     )
     default boolean worldhopImplingGuard()
     {
@@ -912,8 +920,8 @@ public interface QolConfig extends Config
         keyName = "worldhopImplingTypes",
         name = "Block world-hop: impling types",
         description = "Comma-separated names, * wildcards.",
-        section = safetySection,
-        position = 30
+        section = implingsSection,
+        position = 20
     )
     default String worldhopImplingTypes()
     {
