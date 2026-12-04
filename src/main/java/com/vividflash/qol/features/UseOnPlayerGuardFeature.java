@@ -78,7 +78,6 @@ public class UseOnPlayerGuardFeature implements Feature
     private boolean whitelistHit;
     // Removed count last logged, so the per-tick filter logs only on change.
     private int lastRemoved;
-    private String lastPlayerEntries = "";
 
     @Override
     public void startUp()
@@ -138,28 +137,12 @@ public class UseOnPlayerGuardFeature implements Feature
         Menu menu = client.getMenu();
         MenuEntry[] entries = menu.getMenuEntries();
         int removed = 0;
-        StringBuilder playerEntries = log.isDebugEnabled() ? new StringBuilder() : null;
         for (int i = entries.length - 1; i >= 0; i--)
         {
-            if (playerEntries != null && entries[i].getPlayer() != null)
-            {
-                playerEntries.append(entries[i].getType()).append(' ')
-                    .append(Text.removeTags(entries[i].getOption())).append(';');
-            }
             if (entries[i].getType() == MenuAction.WIDGET_TARGET_ON_PLAYER)
             {
                 menu.removeMenuEntry(entries[i]);
                 removed++;
-            }
-        }
-        // which entries point at a player while an item is selected, to see a Use entry the
-        // type check above misses
-        if (playerEntries != null && !playerEntries.toString().equals(lastPlayerEntries))
-        {
-            lastPlayerEntries = playerEntries.toString();
-            if (!lastPlayerEntries.isEmpty())
-            {
-                log.debug("[useplayer] player entries with item {} selected: {}", selectedItemId, lastPlayerEntries);
             }
         }
 
