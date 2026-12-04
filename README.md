@@ -85,8 +85,8 @@ limit for that tier, worked out from your scroll case unlocks.
   The default covers crops, herbs, fruit and `Grimy*` herbs.
 - **Farm produce guard: scenery**: comma-separated object names with `*`
   wildcards. Default `Daisies`, the flowers beside Lletya's fruit tree patch.
-- **WL: Enable farming withdraw limits**: `Yes` turns on the WL: settings
-  below, `No` skips all of them. Default `No`.
+- **WL: Enable farming**: the farming withdraw limits. `Yes` turns on the WL:
+  settings below, `No` skips all of them. Default `No`.
 - **WL: Coral amount**: cap per coral type, default `10` (range 1 to 28).
 - **WL: Coral: Elkhorn** and **WL: Coral: Pillar**: each capped at **WL: Coral
   amount**. Default on.

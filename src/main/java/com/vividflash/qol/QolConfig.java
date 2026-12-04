@@ -616,8 +616,8 @@ public interface QolConfig extends Config
 
     @ConfigItem(
         keyName = "farmingWithdrawLimits",
-        name = "WL: Enable farming withdraw limits",
-        description = "No skips every WL: setting below.",
+        name = "WL: Enable farming",
+        description = "Farming withdraw limits. No skips every WL: setting below.",
         section = farmingSection,
         position = 40
     )
