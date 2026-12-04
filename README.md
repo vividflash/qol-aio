@@ -113,13 +113,16 @@ limit for that tier, worked out from your scroll case unlocks.
 
 **Implings**
 
+- **Enable implings**: off skips every setting below. Default on.
 - **Block world-hop near impling**: blocks world hops while an impling from
-  **Block world-hop: impling types** is in the loaded scene, both from the
-  world switcher and from RuneLite's World Hopper hotkeys and panel. Never
-  blocks on a PvP world. Default on.
-- **Block world-hop: impling types**: comma-separated names with `*` wildcards.
-  Default `Dragon impling, Lucky impling, Crystal impling, Ninja impling,
-  Magpie impling`.
+  **Impling types** is in the loaded scene, both from the world switcher and
+  from RuneLite's World Hopper hotkeys and panel. Never blocks on a PvP world.
+  Default on.
+- **Nearby impling message**: a chat line when an impling from **Impling
+  types** appears, for example `Nature impling nearby.` Default off.
+- **Impling types**: comma-separated names with `*` wildcards. Default
+  `Dragon impling, Lucky impling, Crystal impling, Ninja impling, Magpie
+  impling`.
 
 **Instance exit guard**
 

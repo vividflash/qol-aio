@@ -41,6 +41,7 @@ import net.runelite.api.WorldView;
 import net.runelite.api.events.ChatMessage;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.MenuOptionClicked;
+import net.runelite.api.events.NpcSpawned;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.widgets.WidgetUtil;
 import net.runelite.client.eventbus.EventBus;
@@ -72,9 +73,9 @@ public class WorldhopImplingFeature implements Feature
         reload();
         if (log.isDebugEnabled())
         {
-            log.debug("[config] enabled={} types={} patterns={} showBlockMessages={}",
-                config.worldhopImplingGuard(), config.worldhopImplingTypes(), implingPatterns.size(),
-                config.showBlockMessages());
+            log.debug("[config] implings={} block={} nearbyMessage={} types={} patterns={} showBlockMessages={}",
+                config.implingsEnabled(), config.worldhopImplingGuard(), config.implingNearbyMessage(),
+                config.worldhopImplingTypes(), implingPatterns.size(), config.showBlockMessages());
         }
         eventBus.register(this);
     }
@@ -108,7 +109,7 @@ public class WorldhopImplingFeature implements Feature
     public void onGameTick(GameTick event)
     {
         if (implingPatterns.isEmpty() || client.getWidget(InterfaceID.Worldswitcher.BUTTONS) == null
-            || !config.worldhopImplingGuard() || findGuardedImpling() == null)
+            || !blockOn() || findGuardedImpling() == null)
         {
             return;
         }
@@ -126,7 +127,7 @@ public class WorldhopImplingFeature implements Feature
     public void onChatMessage(ChatMessage event)
     {
         if (implingPatterns.isEmpty() || !Text.removeTags(event.getMessage()).startsWith(CORE_HOP_LINE)
-            || !config.worldhopImplingGuard())
+            || !blockOn())
         {
             return;
         }
@@ -146,12 +147,35 @@ public class WorldhopImplingFeature implements Feature
         }
     }
 
+    private boolean blockOn()
+    {
+        return config.implingsEnabled() && config.worldhopImplingGuard();
+    }
+
+    // One line per listed impling that spawns into the scene; a region load re-spawns them, so
+    // arriving on a world with one around says so again.
+    @Subscribe
+    public void onNpcSpawned(NpcSpawned event)
+    {
+        NPC npc = event.getNpc();
+        if (implingPatterns.isEmpty() || !matches(npc) || !config.implingsEnabled()
+            || !config.implingNearbyMessage())
+        {
+            return;
+        }
+        if (log.isDebugEnabled())
+        {
+            log.debug("[impling] nearby message: {}", npc.getName());
+        }
+        client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", npc.getName() + " nearby.", null);
+    }
+
     @Subscribe
     public void onMenuOptionClicked(MenuOptionClicked event)
     {
         // The widget-group test comes before the setting, so ordinary clicks
         // return without a config read.
-        if (implingPatterns.isEmpty() || !isWorldHopOption(event) || !config.worldhopImplingGuard())
+        if (implingPatterns.isEmpty() || !isWorldHopOption(event) || !blockOn())
         {
             return;
         }
@@ -211,21 +235,30 @@ public class WorldhopImplingFeature implements Feature
 
         for (NPC npc : worldView.npcs())
         {
-            String name = npc.getName();
-            if (name == null)
+            if (matches(npc))
             {
-                continue;
-            }
-            String lower = name.toLowerCase(Locale.ROOT);
-            for (Pattern p : implingPatterns)
-            {
-                if (p.matcher(lower).matches())
-                {
-                    return npc;
-                }
+                return npc;
             }
         }
         return null;
+    }
+
+    private boolean matches(NPC npc)
+    {
+        String name = npc.getName();
+        if (name == null)
+        {
+            return false;
+        }
+        String lower = name.toLowerCase(Locale.ROOT);
+        for (Pattern p : implingPatterns)
+        {
+            if (p.matcher(lower).matches())
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void reload()

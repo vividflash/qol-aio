@@ -917,6 +917,18 @@ public interface QolConfig extends Config
     }
 
     @ConfigItem(
+        keyName = "implingsEnabled",
+        name = "Enable implings",
+        description = "Off skips every setting below.",
+        section = implingsSection,
+        position = 5
+    )
+    default boolean implingsEnabled()
+    {
+        return true;
+    }
+
+    @ConfigItem(
         keyName = "worldhopImplingGuard",
         name = "Block world-hop near impling",
         description = "Blocks the world switcher while a selected impling is in the loaded scene.",
@@ -930,14 +942,26 @@ public interface QolConfig extends Config
 
     @ConfigItem(
         keyName = "worldhopImplingTypes",
-        name = "Block world-hop: impling types",
-        description = "Comma-separated names, * wildcards.",
+        name = "Impling types",
+        description = "Comma-separated names, * wildcards. Used by the hop block and the nearby message.",
         section = implingsSection,
-        position = 20
+        position = 30
     )
     default String worldhopImplingTypes()
     {
         return "Dragon impling, Lucky impling, Crystal impling, Ninja impling, Magpie impling";
+    }
+
+    @ConfigItem(
+        keyName = "implingNearbyMessage",
+        name = "Nearby impling message",
+        description = "Chat line when an impling from the list appears.",
+        section = implingsSection,
+        position = 20
+    )
+    default boolean implingNearbyMessage()
+    {
+        return false;
     }
 
     @ConfigItem(
