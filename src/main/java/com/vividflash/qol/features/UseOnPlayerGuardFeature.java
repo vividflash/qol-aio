@@ -46,7 +46,6 @@ import net.runelite.client.callback.ClientThread;
 import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
-import net.runelite.client.util.Text;
 
 // Removes "Use [item] -> Player" so an inventory item can't be misclicked onto another player,
 // minus a whitelist of items that legitimately go on one.
