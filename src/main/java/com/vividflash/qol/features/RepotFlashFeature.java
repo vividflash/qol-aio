@@ -265,7 +265,7 @@ public class RepotFlashFeature implements Feature
             case HOPPING:
                 // Varps resync on login; drop stale state so an old expiry
                 // can't keep the grace-period flash alive across a hop.
-                if (log.isDebugEnabled())
+                if (log.isDebugEnabled() && event.getGameState() != GameState.HOPPING)
                 {
                     log.debug("[repot] effect state reset on {}", event.getGameState());
                 }
