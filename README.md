@@ -220,8 +220,8 @@ out. Nothing shows while you carry no matching potion.
   NPCs (Phials, Aisles, Piles, Tiles, Biles, Isles, Banknote Exchange
   Merchant), the Giant Clam, house servants (Maid, Cook, Butler, Demon
   butler), Elder Chaos druid, Virilis, Mercenary, Wesley, Zahur, Friendly
-  Forester, Rick, bank booths and chests, and any other NPC or object with a
-  `Bank` option. Default on.
+  Forester, Rick, bank booths and chests, the kegs on your boat, and any other
+  NPC or object with a `Bank` option. Default on.
 - **Noted item Use protection: custom list**: extra NPC and object names that
   keep `Use`, comma or newline separated. Default empty.
 - **Noted item Use protection: GE booths**: also keeps `Use` on Grand Exchange

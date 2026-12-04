@@ -26,6 +26,7 @@ package com.vividflash.qol.features;
 
 import com.vividflash.qol.QolConfig;
 import java.util.EnumSet;
+import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
 import javax.inject.Inject;
@@ -54,8 +55,8 @@ import net.runelite.client.util.Text;
 // the named service NPCs, GE booth/table allowance, a free-text custom list, and treats looting
 // bag/rune pouch notes as eligible trigger items.
 //
-// An object on another world view (a boat) or whose definition cannot be read keeps its entry, so a
-// failed lookup widens what stays clickable instead of narrowing it.
+// An object whose definition cannot be read keeps its entry, so a failed lookup widens what stays
+// clickable instead of narrowing it. On a boat only the kegs are added to the bank-related set.
 @Slf4j
 @Singleton
 public class NotedItemUseProtectionFeature implements Feature
@@ -231,15 +232,16 @@ public class NotedItemUseProtectionFeature implements Feature
 
         if (action == MenuAction.WIDGET_TARGET_ON_GAME_OBJECT)
         {
-            // The entry's identifier is the object id. An object on another world view (a boat)
-            // or with no definition keeps its entry, since there is no message to tell the
-            // player why Use is gone.
-            if (entry.getWorldViewId() != WorldView.TOPLEVEL)
+            // The entry's identifier is the object id. An object with no definition keeps its
+            // entry, since there is no message to tell the player why Use is gone. On a boat
+            // (another world view) the kegs also keep Use, for filling them with noted drinks.
+            ObjectComposition composition = client.getObjectDefinition(entry.getIdentifier());
+            if (composition == null)
             {
                 return true;
             }
-            ObjectComposition composition = client.getObjectDefinition(entry.getIdentifier());
-            return composition == null || isBankLikeObject(composition);
+            return isBankLikeObject(composition)
+                || (entry.getWorldViewId() != WorldView.TOPLEVEL && isKeg(composition));
         }
 
         if (action == MenuAction.WIDGET_TARGET_ON_NPC)
@@ -301,6 +303,12 @@ public class NotedItemUseProtectionFeature implements Feature
             return true;
         }
         return matchesNameOrBankAction(npc.getName(), npc.getActions(), BANK_NPC_NAMES);
+    }
+
+    private boolean isKeg(ObjectComposition object)
+    {
+        String name = resolveImpostor(object).getName();
+        return name != null && name.toLowerCase(Locale.ROOT).contains("keg");
     }
 
     private boolean isBankLikeObject(ObjectComposition object)
