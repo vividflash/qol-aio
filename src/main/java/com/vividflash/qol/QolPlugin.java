@@ -68,7 +68,7 @@ import net.runelite.client.plugins.PluginDescriptor;
 
 @Slf4j
 @PluginDescriptor(
-    name = "QoL AIO",
+    name = "QoL Toolkit",
     description = "QoL and Misclick Guards in One Plugin",
     tags = {"qol", "misclick", "quality of life", "guard", "bank"}
 )
@@ -79,7 +79,7 @@ public class QolPlugin extends Plugin
     // The release the one-time notice below belongs to, not the packaged version.
     private static final String VERSION = "1.0";
     private static final String UPDATE_MESSAGE =
-        "QoL AIO v" + VERSION
+        "QoL Toolkit v" + VERSION
             + ": Update Notices now show in Chat after each Update.";
 
     // Dark red for the one-time notice, legible on either chatbox background.

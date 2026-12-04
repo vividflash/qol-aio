@@ -1,4 +1,4 @@
-# QoL AIO
+# QoL Toolkit
 
 A single RuneLite plugin that bundles a set of small quality-of-life and
 misclick-guard tweaks, so you can enable just the ones you want from one place
