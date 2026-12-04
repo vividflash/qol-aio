@@ -202,7 +202,7 @@ public interface QolConfig extends Config
         name = "Require pickaxe to mine",
         description = "",
         section = requireToolSection,
-        position = 20
+        position = 40
     )
     default boolean requirePickaxeToMine()
     {
@@ -214,7 +214,7 @@ public interface QolConfig extends Config
         name = "Require fishing tool",
         description = "",
         section = requireToolSection,
-        position = 30
+        position = 20
     )
     default boolean requireFishingTool()
     {
@@ -223,10 +223,10 @@ public interface QolConfig extends Config
 
     @ConfigItem(
         keyName = "harpoonBareHanded",
-        name = "Allow bare-handed harpooning",
+        name = "Require fishing tool: bare-handed harpoon",
         description = "Keeps Harpoon on tuna/swordfish (55 Fishing, 35 Strength) and shark (96/76) spots once you have the levels. If another tool you carry works on the spot, Harpoon moves just above Walk here.",
         section = requireToolSection,
-        position = 40
+        position = 30
     )
     default boolean harpoonBareHanded()
     {
@@ -247,7 +247,7 @@ public interface QolConfig extends Config
 
     @ConfigItem(
         keyName = "chatSpamFilterPhrases",
-        name = "Blocked phrases",
+        name = "Spam filter phrases",
         description = "Comma-separated, case-insensitive. A message containing any of them is blocked.",
         section = chatFilterSection,
         position = 20
@@ -283,7 +283,7 @@ public interface QolConfig extends Config
 
     @ConfigItem(
         keyName = "noMisclickRepotThreshold",
-        name = "Repot boost margin",
+        name = "Potion re-drink margin",
         description = "Blocks while the boosted level is at least this many levels above base.",
         section = potionsSection,
         position = 30
@@ -310,7 +310,7 @@ public interface QolConfig extends Config
         name = "Use on player guard",
         description = "Removes Use on players. Spell casts are left alone.",
         section = useSection,
-        position = 10
+        position = 80
     )
     default boolean useItemNoUsePlayer()
     {
@@ -319,10 +319,10 @@ public interface QolConfig extends Config
 
     @ConfigItem(
         keyName = "noUsePlayerWhitelist",
-        name = "Whitelist",
+        name = "Use on player guard: whitelist",
         description = "Items still usable on players, e.g. for Heroes' Quest or Barbarian Assault.",
         section = useSection,
-        position = 20
+        position = 90
     )
     default String noUsePlayerWhitelist()
     {
@@ -337,7 +337,7 @@ public interface QolConfig extends Config
         name = "Noted item Use protection",
         description = "Noted item selected: keeps Use only on bank-related NPCs and objects, and removes Examine entries.",
         section = useSection,
-        position = 30
+        position = 40
     )
     default boolean easyUnnote()
     {
@@ -349,7 +349,7 @@ public interface QolConfig extends Config
         name = "Noted item Use protection: GE booths",
         description = "",
         section = useSection,
-        position = 40
+        position = 60
     )
     default boolean easyUnnoteEnableGeBooths()
     {
@@ -361,7 +361,7 @@ public interface QolConfig extends Config
         name = "Noted item Use protection: tables",
         description = "",
         section = useSection,
-        position = 50
+        position = 70
     )
     default boolean easyUnnoteEnableTables()
     {
@@ -373,7 +373,7 @@ public interface QolConfig extends Config
         name = "Noted item Use protection: custom list",
         description = "Comma or newline-separated NPC and object names.",
         section = useSection,
-        position = 60
+        position = 50
     )
     default String easyUnnoteCustomList()
     {
@@ -382,10 +382,10 @@ public interface QolConfig extends Config
 
     @ConfigItem(
         keyName = "noUsePlantsOnStone",
-        name = "No use farm produce on misc",
+        name = "Farm produce guard",
         description = "Removes Use for the listed produce on farming patches and stone, and for saplings on the listed scenery.",
         section = useSection,
-        position = 70
+        position = 10
     )
     default boolean noUsePlantsOnStone()
     {
@@ -394,10 +394,10 @@ public interface QolConfig extends Config
 
     @ConfigItem(
         keyName = "noUsePlantsOnStoneList",
-        name = "Farm produce list",
+        name = "Farm produce guard: list",
         description = "Comma-separated item names, * wildcards.",
         section = useSection,
-        position = 80
+        position = 20
     )
     default String noUsePlantsOnStoneList()
     {
@@ -409,10 +409,10 @@ public interface QolConfig extends Config
 
     @ConfigItem(
         keyName = "noUseSaplingsOnSceneryList",
-        name = "Sapling-blocked scenery",
+        name = "Farm produce guard: scenery",
         description = "Comma-separated object names, * wildcards. The default is the Daisies beside Lletya's fruit tree patch.",
         section = useSection,
-        position = 90
+        position = 30
     )
     default String noUseSaplingsOnSceneryList()
     {
@@ -457,7 +457,7 @@ public interface QolConfig extends Config
 
     @ConfigItem(
         keyName = "superglassMakeSandAmount",
-        name = "Sand amount",
+        name = "Superglass Make sand amount",
         description = "",
         section = withdrawSuperglassSection,
         position = 20
@@ -470,7 +470,7 @@ public interface QolConfig extends Config
 
     @ConfigItem(
         keyName = "superglassMakeSeaweedAmount",
-        name = "Seaweed amount",
+        name = "Superglass Make seaweed amount",
         description = "",
         section = withdrawSuperglassSection,
         position = 30
@@ -511,7 +511,7 @@ public interface QolConfig extends Config
         name = "Logs: Regular",
         description = "",
         section = withdrawFossilIslandSection,
-        position = 30
+        position = 80
     )
     default boolean birdhouseLogsRegularEnabled()
     {
@@ -523,7 +523,7 @@ public interface QolConfig extends Config
         name = "Logs: Oak",
         description = "",
         section = withdrawFossilIslandSection,
-        position = 40
+        position = 60
     )
     default boolean birdhouseLogsOakEnabled()
     {
@@ -535,7 +535,7 @@ public interface QolConfig extends Config
         name = "Logs: Willow",
         description = "",
         section = withdrawFossilIslandSection,
-        position = 50
+        position = 100
     )
     default boolean birdhouseLogsWillowEnabled()
     {
@@ -547,7 +547,7 @@ public interface QolConfig extends Config
         name = "Logs: Teak",
         description = "",
         section = withdrawFossilIslandSection,
-        position = 60
+        position = 90
     )
     default boolean birdhouseLogsTeakEnabled()
     {
@@ -559,7 +559,7 @@ public interface QolConfig extends Config
         name = "Logs: Maple",
         description = "",
         section = withdrawFossilIslandSection,
-        position = 70
+        position = 50
     )
     default boolean birdhouseLogsMapleEnabled()
     {
@@ -571,7 +571,7 @@ public interface QolConfig extends Config
         name = "Logs: Mahogany",
         description = "",
         section = withdrawFossilIslandSection,
-        position = 80
+        position = 40
     )
     default boolean birdhouseLogsMahoganyEnabled()
     {
@@ -583,7 +583,7 @@ public interface QolConfig extends Config
         name = "Logs: Yew",
         description = "",
         section = withdrawFossilIslandSection,
-        position = 90
+        position = 110
     )
     default boolean birdhouseLogsYewEnabled()
     {
@@ -595,7 +595,7 @@ public interface QolConfig extends Config
         name = "Logs: Magic",
         description = "",
         section = withdrawFossilIslandSection,
-        position = 100
+        position = 30
     )
     default boolean birdhouseLogsMagicEnabled()
     {
@@ -607,7 +607,7 @@ public interface QolConfig extends Config
         name = "Logs: Redwood",
         description = "",
         section = withdrawFossilIslandSection,
-        position = 110
+        position = 70
     )
     default boolean birdhouseLogsRedwoodEnabled()
     {
@@ -619,7 +619,7 @@ public interface QolConfig extends Config
         name = "Volcanic ash",
         description = "",
         section = withdrawFarmingSection,
-        position = 10
+        position = 50
     )
     default boolean volcanicAshWithdrawLimitEnabled()
     {
@@ -631,7 +631,7 @@ public interface QolConfig extends Config
         name = "Volcanic ash amount",
         description = "Total in inventory.",
         section = withdrawFarmingSection,
-        position = 20
+        position = 60
     )
     @Range(min = 1, max = 10000)
     default int volcanicAshWithdrawLimitAmount()
@@ -644,7 +644,7 @@ public interface QolConfig extends Config
         name = "Spade (max 1)",
         description = "",
         section = withdrawFarmingSection,
-        position = 30
+        position = 40
     )
     default boolean spadeWithdrawLimitEnabled()
     {
@@ -653,10 +653,10 @@ public interface QolConfig extends Config
 
     @ConfigItem(
         keyName = "coralElkhornWithdrawLimitEnabled",
-        name = "Elkhorn coral",
+        name = "Coral: Elkhorn",
         description = "",
         section = withdrawFarmingSection,
-        position = 40
+        position = 20
     )
     default boolean coralElkhornWithdrawLimitEnabled()
     {
@@ -665,10 +665,10 @@ public interface QolConfig extends Config
 
     @ConfigItem(
         keyName = "coralPillarWithdrawLimitEnabled",
-        name = "Pillar coral",
+        name = "Coral: Pillar",
         description = "",
         section = withdrawFarmingSection,
-        position = 50
+        position = 30
     )
     default boolean coralPillarWithdrawLimitEnabled()
     {
@@ -680,7 +680,7 @@ public interface QolConfig extends Config
         name = "Coral amount",
         description = "Per coral type, in inventory.",
         section = withdrawFarmingSection,
-        position = 60
+        position = 10
     )
     @Range(min = 1, max = 28)
     default int coralWithdrawLimitAmount()
@@ -693,7 +693,7 @@ public interface QolConfig extends Config
         name = "Sinister Offering guard",
         description = "Does not apply at the Fountain of Rune.",
         section = blockSpellsSection,
-        position = 10
+        position = 50
     )
     default boolean preventBadSinisterOffering()
     {
@@ -702,10 +702,10 @@ public interface QolConfig extends Config
 
     @ConfigItem(
         keyName = "sinisterOfferingMinBones",
-        name = "Min bones",
+        name = "Sinister Offering min bones",
         description = "",
         section = blockSpellsSection,
-        position = 20
+        position = 60
     )
     @Range(min = 1, max = 28)
     default int sinisterOfferingMinBones()
@@ -718,7 +718,7 @@ public interface QolConfig extends Config
         name = "Demonic Offering guard",
         description = "Does not apply at the Fountain of Rune.",
         section = blockSpellsSection,
-        position = 30
+        position = 10
     )
     default boolean preventBadDemonicOffering()
     {
@@ -727,10 +727,10 @@ public interface QolConfig extends Config
 
     @ConfigItem(
         keyName = "demonicOfferingMinAshes",
-        name = "Min ashes",
+        name = "Demonic Offering min ashes",
         description = "",
         section = blockSpellsSection,
-        position = 40
+        position = 20
     )
     @Range(min = 1, max = 28)
     default int demonicOfferingMinAshes()
@@ -743,7 +743,7 @@ public interface QolConfig extends Config
         name = "Neypotzli essence guard",
         description = "Blocks teleports and the dungeon exit while you carry sulphurous essence inside Neypotzli.",
         section = blockSpellsSection,
-        position = 50
+        position = 30
     )
     default boolean preventEssenceLoss()
     {
@@ -752,10 +752,10 @@ public interface QolConfig extends Config
 
     @ConfigItem(
         keyName = "essenceLossThreshold",
-        name = "Min essence to guard",
+        name = "Neypotzli min essence",
         description = "",
         section = blockSpellsSection,
-        position = 60
+        position = 40
     )
     @Range(min = 1, max = 28)
     default int essenceLossThreshold()
@@ -780,7 +780,7 @@ public interface QolConfig extends Config
         name = "Protect untradeables",
         description = "",
         section = alchProtectSection,
-        position = 20
+        position = 30
     )
     default boolean alchProtectUntradeables()
     {
@@ -792,7 +792,7 @@ public interface QolConfig extends Config
         name = "Protect collection log items",
         description = "Also items made from them.",
         section = alchProtectSection,
-        position = 30
+        position = 20
     )
     default boolean alchProtectCollectionLog()
     {
@@ -813,10 +813,10 @@ public interface QolConfig extends Config
 
     @ConfigItem(
         keyName = "pickpocketGuard",
-        name = "Pickpocket Guard",
+        name = "Pickpocket guard",
         description = "Blocks Pickpocket while your HP is at or below the NPC's max stun damage plus the margin.",
         section = safetySection,
-        position = 10
+        position = 60
     )
     default boolean pickpocketGuard()
     {
@@ -825,10 +825,10 @@ public interface QolConfig extends Config
 
     @ConfigItem(
         keyName = "pickpocketDamageMargin",
-        name = "Pickpocket damage margin",
+        name = "Pickpocket guard damage margin",
         description = "E.g. margin 1 vs a Master Farmer (max 3) blocks at 4 HP or below. Unlisted NPCs count as 5.",
         section = safetySection,
-        position = 20
+        position = 70
     )
     @Range(min = 0, max = 20)
     default int pickpocketDamageMargin()
@@ -841,7 +841,7 @@ public interface QolConfig extends Config
         name = "Safe urns & speartraps",
         description = "Blocks Pyramid Plunder urns and speartraps at or below 4 HP.",
         section = safetySection,
-        position = 30
+        position = 80
     )
     default boolean pickpocketSafePlunder()
     {
@@ -853,7 +853,7 @@ public interface QolConfig extends Config
         name = "Block sarcophagus",
         description = "Pyramid Plunder.",
         section = safetySection,
-        position = 40
+        position = 10
     )
     default boolean pickpocketBlockSarcophagus()
     {
@@ -877,7 +877,7 @@ public interface QolConfig extends Config
         name = "Giants' Foundry overwork guard",
         description = "Blocks re-clicking the current station after the bonus window has closed.",
         section = safetySection,
-        position = 60
+        position = 40
     )
     default boolean foundryOverworkGuard()
     {
@@ -889,7 +889,7 @@ public interface QolConfig extends Config
         name = "Block world-hop near impling",
         description = "Blocks the world switcher while a selected impling is in the loaded scene.",
         section = safetySection,
-        position = 70
+        position = 20
     )
     default boolean worldhopImplingGuard()
     {
@@ -898,10 +898,10 @@ public interface QolConfig extends Config
 
     @ConfigItem(
         keyName = "worldhopImplingTypes",
-        name = "Impling types to guard",
+        name = "Block world-hop: impling types",
         description = "Comma-separated names, * wildcards.",
         section = safetySection,
-        position = 80
+        position = 30
     )
     default String worldhopImplingTypes()
     {
@@ -925,7 +925,7 @@ public interface QolConfig extends Config
         name = "Loot value over",
         description = "Per ground item or stack.",
         section = deprioLeaveSection,
-        position = 20
+        position = 30
     )
     @Range(min = 1, max = Integer.MAX_VALUE)
     default int deprioLeaveLootValue()
@@ -938,7 +938,7 @@ public interface QolConfig extends Config
         name = "Loot whitelist",
         description = "Comma-separated item names that always count, * wildcards.",
         section = deprioLeaveSection,
-        position = 30
+        position = 40
     )
     default String deprioLeaveWhitelist()
     {
@@ -950,7 +950,7 @@ public interface QolConfig extends Config
         name = "Object options",
         description = "Comma-separated menu options, * wildcards.",
         section = deprioLeaveSection,
-        position = 40
+        position = 50
     )
     default String deprioLeaveOptions()
     {
@@ -962,7 +962,7 @@ public interface QolConfig extends Config
         name = "Item/spell options",
         description = "Comma-separated inventory, equipment and spell options, * wildcards.",
         section = deprioLeaveSection,
-        position = 50
+        position = 20
     )
     default String deprioLeaveItemOptions()
     {
@@ -971,7 +971,7 @@ public interface QolConfig extends Config
 
     @ConfigItem(
         keyName = "takeBeforeAttack",
-        name = "Take before Attack",
+        name = "Take first",
         description = "When a menu holds Take and Attack on a monster listed below, moves Attack below Walk here so Take gets the left-click.",
         section = menuSwapsSection,
         position = 10
@@ -983,10 +983,10 @@ public interface QolConfig extends Config
 
     @ConfigItem(
         keyName = "takeBeforeAttackMonsters",
-        name = "Enable: monster list",
+        name = "Take first: monster list",
         description = "Comma or newline-separated NPC names, * wildcards.",
         section = menuSwapsSection,
-        position = 20
+        position = 40
     )
     default String takeBeforeAttackMonsters()
     {
@@ -995,7 +995,7 @@ public interface QolConfig extends Config
 
     @ConfigItem(
         keyName = "takeBeforeAttackMonstersExclude",
-        name = "Disable: monster exclusions",
+        name = "Take first: monster exclusions",
         description = "Comma or newline-separated NPC names, * wildcards. Wins over the enable list.",
         section = menuSwapsSection,
         position = 30
@@ -1007,10 +1007,10 @@ public interface QolConfig extends Config
 
     @ConfigItem(
         keyName = "takeBeforeAttackItemExclude",
-        name = "Ground-item exclusions",
+        name = "Take first: item exclusions",
         description = "Comma or newline-separated item names, * wildcards. 'Bones' matches plain Bones only.",
         section = menuSwapsSection,
-        position = 40
+        position = 20
     )
     default String takeBeforeAttackItemExclude()
     {
@@ -1106,7 +1106,7 @@ public interface QolConfig extends Config
         name = "Mute skilling sounds",
         description = "Chopping, mining, cooking, smithing, firemaking, plant picking, bone burying, GE plops, item pickup and drop.",
         section = hideMuteSection,
-        position = 10
+        position = 40
     )
     default boolean muteSkilling()
     {
@@ -1118,7 +1118,7 @@ public interface QolConfig extends Config
         name = "Mute prayer sounds",
         description = "",
         section = hideMuteSection,
-        position = 20
+        position = 30
     )
     default boolean mutePrayer()
     {
@@ -1130,7 +1130,7 @@ public interface QolConfig extends Config
         name = "Mute town crier",
         description = "",
         section = hideMuteSection,
-        position = 30
+        position = 60
     )
     default boolean muteTownCrier()
     {
@@ -1142,7 +1142,7 @@ public interface QolConfig extends Config
         name = "Mute teleport sounds",
         description = "",
         section = hideMuteSection,
-        position = 40
+        position = 50
     )
     default boolean muteTeleport()
     {
@@ -1154,7 +1154,7 @@ public interface QolConfig extends Config
         name = "Mute other players only",
         description = "The mutes above then apply only to sounds from other players.",
         section = hideMuteSection,
-        position = 50
+        position = 10
     )
     default boolean muteOthersOnly()
     {
@@ -1163,10 +1163,10 @@ public interface QolConfig extends Config
 
     @ConfigItem(
         keyName = "muteOthersWildernessExempt",
-        name = "Never mute others in the Wilderness",
+        name = "Mute other players: never in Wilderness",
         description = "Also on PvP and Deadman worlds. Overrides the mutes above.",
         section = hideMuteSection,
-        position = 60
+        position = 20
     )
     default boolean muteOthersWildernessExempt()
     {
@@ -1202,7 +1202,7 @@ public interface QolConfig extends Config
         name = "Super antifire",
         description = "Includes extended. Last ~12 seconds.",
         section = repotFlashSection,
-        position = 20
+        position = 120
     )
     default boolean repotFlashSuperAntifire()
     {
@@ -1214,7 +1214,7 @@ public interface QolConfig extends Config
         name = "Poison/venom",
         description = "Which immunity to watch. Last ~18 seconds. Venom immunity decays into poison immunity.",
         section = repotFlashSection,
-        position = 30
+        position = 110
     )
     default PoisonFlashMode repotFlashPoisonMode()
     {
@@ -1226,7 +1226,7 @@ public interface QolConfig extends Config
         name = "Overload",
         description = "NMZ, Chambers of Xeric and DMM blighted. Last ~15 seconds.",
         section = repotFlashSection,
-        position = 40
+        position = 100
     )
     default boolean repotFlashOverload()
     {
@@ -1238,7 +1238,7 @@ public interface QolConfig extends Config
         name = "NMZ absorption",
         description = "At or below the threshold.",
         section = repotFlashSection,
-        position = 50
+        position = 80
     )
     default boolean repotFlashAbsorption()
     {
@@ -1247,10 +1247,10 @@ public interface QolConfig extends Config
 
     @ConfigItem(
         keyName = "repotFlashAbsorptionThreshold",
-        name = "Absorption threshold (points)",
+        name = "NMZ absorption threshold",
         description = "Each dose gives 50, cap 1000.",
         section = repotFlashSection,
-        position = 60
+        position = 90
     )
     @Range(min = 0, max = 1000)
     default int repotFlashAbsorptionThreshold()
@@ -1275,7 +1275,7 @@ public interface QolConfig extends Config
         name = "Flash style",
         description = "",
         section = repotFlashSection,
-        position = 80
+        position = 60
     )
     default RepotFlashStyle repotFlashStyle()
     {
@@ -1288,7 +1288,7 @@ public interface QolConfig extends Config
         name = "Flash colour 1",
         description = "",
         section = repotFlashSection,
-        position = 90
+        position = 30
     )
     default Color repotFlashColor1()
     {
@@ -1301,7 +1301,7 @@ public interface QolConfig extends Config
         name = "Flash colour 2",
         description = "",
         section = repotFlashSection,
-        position = 100
+        position = 40
     )
     default Color repotFlashColor2()
     {
@@ -1313,7 +1313,7 @@ public interface QolConfig extends Config
         name = "Flash interval (ms)",
         description = "Time per colour.",
         section = repotFlashSection,
-        position = 110
+        position = 50
     )
     @Range(min = 100, max = 1000)
     default int repotFlashIntervalMs()
@@ -1323,10 +1323,10 @@ public interface QolConfig extends Config
 
     @ConfigItem(
         keyName = "repotFlashGraceSeconds",
-        name = "Keep flashing after expiry (s)",
+        name = "Flash after expiry (s)",
         description = "Flashing always stops when you repot.",
         section = repotFlashSection,
-        position = 120
+        position = 20
     )
     @Range(min = 0, max = 60)
     default int repotFlashGraceSeconds()

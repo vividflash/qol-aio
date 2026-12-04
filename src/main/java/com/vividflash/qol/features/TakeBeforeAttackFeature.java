@@ -41,7 +41,7 @@ import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.util.Text;
 
-// "Take before Attack": near configured named monsters, moves the "Attack" NPC option to the bottom
+// "Take first" (Take before Attack): near configured named monsters, moves the "Attack" NPC option to the bottom
 // of the menu, below "Walk here", so a "Take" on the drop wins the left-click and you loot before
 // re-engaging. Runs after RuneLite's own sort (priority -1).
 //
