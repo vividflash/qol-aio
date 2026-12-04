@@ -125,6 +125,10 @@ public class ClueCountFeature implements Feature
     private final int[] scratch = new int[TIERS.length];
     private final boolean[] enabled = new boolean[TIERS.length];
     private boolean panelShown;
+    // Last values written to the debug log. A hop resets the case varbits to 0 for a moment and
+    // redraws the panel with the same text, so only a new settled value is logged.
+    private String loggedCaps;
+    private String loggedPanel;
     private final ClueBox[] boxes = new ClueBox[TIERS.length];
     private ClueDisplay display;
     // The display whose overlay or boxes are currently registered, so a switch removes the old one.
@@ -377,8 +381,15 @@ public class ClueCountFeature implements Feature
         }
         if (log.isDebugEnabled())
         {
-            log.debug("[clue] caps={} from cases minor={} major={} mimic={}",
-                Arrays.toString(caps), Arrays.toString(minorCases), Arrays.toString(majorCases), mimicCase);
+            String line = Arrays.toString(caps) + " from cases minor=" + Arrays.toString(minorCases)
+                + " major=" + Arrays.toString(majorCases) + " mimic=" + mimicCase;
+            boolean noCases = mimicCase == 0 && Arrays.stream(minorCases).allMatch(v -> v == 0)
+                && Arrays.stream(majorCases).allMatch(v -> v == 0);
+            if (!line.equals(loggedCaps) && (loggedCaps == null || !noCases))
+            {
+                loggedCaps = line;
+                log.debug("[clue] caps={}", line);
+            }
         }
         scheduleRefresh();
     }
@@ -597,8 +608,9 @@ public class ClueCountFeature implements Feature
             return;
         }
         overlay.show(panelTexts, panelColors, panelFull, shown, plain.toString());
-        if (log.isDebugEnabled())
+        if (log.isDebugEnabled() && !plain.toString().equals(loggedPanel))
         {
+            loggedPanel = plain.toString();
             log.debug("[clue] panel {}: text={}", panelShown ? "updated" : "shown", plain);
         }
         panelShown = true;

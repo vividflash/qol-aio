@@ -822,7 +822,7 @@ public interface QolConfig extends Config
     @ConfigItem(
         keyName = "alchProtectImplingJars",
         name = "Protect impling jars",
-        description = "Filled jars only.",
+        description = "",
         section = alchProtectSection,
         position = 35
     )

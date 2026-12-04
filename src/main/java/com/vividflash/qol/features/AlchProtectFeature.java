@@ -458,9 +458,8 @@ public class AlchProtectFeature implements Feature
         {
             return true;
         }
-        // Filled jars are "<Type> impling jar"; the empty one is plain "Impling jar". Noted jars
-        // keep the name.
-        if (protectImplingJars && name.endsWith(" impling jar"))
+        // Filled jars are "<Type> impling jar", the empty one "Impling jar"; noted jars keep the name.
+        if (protectImplingJars && name.endsWith("impling jar"))
         {
             return true;
         }

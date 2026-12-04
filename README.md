@@ -26,8 +26,7 @@ sections, and each feature has its own toggle.
 - **Protect collection log items**: also items made from them, such as the
   Zombie axe from a Broken zombie axe. Default on.
 - **Protect untradeables**: default on.
-- **Protect impling jars**: filled impling jars, not the empty Impling jar.
-  Default on.
+- **Protect impling jars**: filled and empty impling jars. Default on.
 - **Protected items**: comma-separated item names that are also protected.
   Default empty.
 
