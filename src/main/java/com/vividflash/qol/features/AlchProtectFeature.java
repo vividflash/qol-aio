@@ -550,10 +550,7 @@ public class AlchProtectFeature implements Feature
         {
             // Cache not ready or layout changed: leave collection-log protection
             // inactive rather than crashing the feature. Retried on next login.
-            if (log.isDebugEnabled())
-            {
-                log.debug("[alch] collection log cache walk failed", ex);
-            }
+            log.warn("[alch] collection log cache walk failed", ex);
             return;
         }
         if (ids.isEmpty())
