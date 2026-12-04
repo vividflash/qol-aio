@@ -162,16 +162,19 @@ public class AlchProtectFeature implements Feature
         if ("alchProtectUntradeables".equals(key))
         {
             protectUntradeables = config.alchProtectUntradeables();
+            rehideIfAlching();
             return;
         }
         if ("alchProtectCollectionLog".equals(key))
         {
             protectCollectionLog = config.alchProtectCollectionLog();
+            rehideIfAlching();
             return;
         }
         if ("alchProtectList".equals(key))
         {
             protectList = parseProtectList(config.alchProtectList());
+            rehideIfAlching();
             return;
         }
         if (!"alchProtect".equals(key))
@@ -191,6 +194,21 @@ public class AlchProtectFeature implements Feature
                 showHidden();
             });
         }
+    }
+
+    // A rule change while alching applies to the open selection: the explorer's ring interface does
+    // not redraw on its own, so its slots would keep the old rules until it is reopened.
+    private void rehideIfAlching()
+    {
+        clientThread.invoke(() ->
+        {
+            if (!enabled || !isAlching())
+            {
+                return;
+            }
+            showHidden();
+            hideItems();
+        });
     }
 
     @Subscribe
@@ -508,10 +526,16 @@ public class AlchProtectFeature implements Feature
             // Leave the cache unset so the next login tries again.
             return;
         }
+        // Items made from collection log items count as collection log items.
+        int logItems = ids.size();
+        for (int id : MadeItems.IDS)
+        {
+            ids.add(id);
+        }
         collectionLogItemIds = ids;
         if (log.isDebugEnabled())
         {
-            log.debug("[alch] collection log cache built: {} item ids", ids.size());
+            log.debug("[alch] collection log cache built: {} item ids, {} with made items", logItems, ids.size());
         }
     }
 

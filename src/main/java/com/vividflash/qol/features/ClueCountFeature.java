@@ -75,31 +75,34 @@ public class ClueCountFeature implements Feature
 {
     private enum Tier
     {
-        BEGINNER("beginner", "Beginner", ItemID.LEAGUE_CLUE_BOX_BEGINNER,
+        BEGINNER("beginner", "Beginner", new Color(0xc8a96e), ItemID.LEAGUE_CLUE_BOX_BEGINNER,
             VarbitID.SCROLL_CASE_BEGINNER_MINOR, VarbitID.SCROLL_CASE_BEGINNER_MAJOR),
-        EASY("easy", "Easy", ItemID.LEAGUE_CLUE_BOX_EASY,
+        EASY("easy", "Easy", new Color(0x3cc83c), ItemID.LEAGUE_CLUE_BOX_EASY,
             VarbitID.SCROLL_CASE_EASY_MINOR, VarbitID.SCROLL_CASE_EASY_MAJOR),
-        MEDIUM("medium", "Medium", ItemID.LEAGUE_CLUE_BOX_MEDIUM,
+        MEDIUM("medium", "Medium", new Color(0x5ec4c8), ItemID.LEAGUE_CLUE_BOX_MEDIUM,
             VarbitID.SCROLL_CASE_MEDIUM_MINOR, VarbitID.SCROLL_CASE_MEDIUM_MAJOR),
-        HARD("hard", "Hard", ItemID.LEAGUE_CLUE_BOX_HARD,
+        HARD("hard", "Hard", new Color(0xb55ad0), ItemID.LEAGUE_CLUE_BOX_HARD,
             VarbitID.SCROLL_CASE_HARD_MINOR, VarbitID.SCROLL_CASE_HARD_MAJOR),
-        ELITE("elite", "Elite", ItemID.LEAGUE_CLUE_BOX_ELITE,
+        ELITE("elite", "Elite", new Color(0xe6c81e), ItemID.LEAGUE_CLUE_BOX_ELITE,
             VarbitID.SCROLL_CASE_ELITE_MINOR, VarbitID.SCROLL_CASE_ELITE_MAJOR),
-        MASTER("master", "Master", ItemID.LEAGUE_CLUE_BOX_MASTER,
+        MASTER("master", "Master", new Color(0xe0503c), ItemID.LEAGUE_CLUE_BOX_MASTER,
             VarbitID.SCROLL_CASE_MASTER_MINOR, VarbitID.SCROLL_CASE_MASTER_MAJOR);
 
         private final String keyword;
         private final String label;
+        // Panel number colour below the stack limit: the seal colour of the tier's clue scroll.
+        private final Color color;
         // The tier's scroll box, used as its info box icon.
         private final int boxItemId;
         // Scroll case unlock varbits; each unlocked case raises the tier's stack limit by 1.
         private final int minorCaseVarbit;
         private final int majorCaseVarbit;
 
-        Tier(String keyword, String label, int boxItemId, int minorCaseVarbit, int majorCaseVarbit)
+        Tier(String keyword, String label, Color color, int boxItemId, int minorCaseVarbit, int majorCaseVarbit)
         {
             this.keyword = keyword;
             this.label = label;
+            this.color = color;
             this.boxItemId = boxItemId;
             this.minorCaseVarbit = minorCaseVarbit;
             this.majorCaseVarbit = majorCaseVarbit;
@@ -126,7 +129,10 @@ public class ClueCountFeature implements Feature
     private ClueDisplay display;
     // The display whose overlay or boxes are currently registered, so a switch removes the old one.
     private ClueDisplay activeDisplay;
-    private final StringBuilder tagged = new StringBuilder();
+    // Panel counts in display order, reused per refresh; full = at the tier's stack limit.
+    private final String[] panelTexts = new String[TIERS.length];
+    private final Color[] panelColors = new Color[TIERS.length];
+    private final boolean[] panelFull = new boolean[TIERS.length];
     private final StringBuilder plain = new StringBuilder();
     // Per-tier clue stack limit; a count turns red at or above it, but only once capsKnown.
     private final int[] caps = new int[TIERS.length];
@@ -563,8 +569,8 @@ public class ClueCountFeature implements Feature
     // thread, like the overlay render, so the panel content needs no locking.
     private void refreshPanel()
     {
-        tagged.setLength(0);
         plain.setLength(0);
+        int shown = 0;
         boolean anyHeld = false;
         for (int i = 0; i < TIERS.length; i++)
         {
@@ -577,24 +583,20 @@ public class ClueCountFeature implements Feature
             if (plain.length() > 0)
             {
                 plain.append('|');
-                tagged.append('|');
             }
             plain.append(total);
-            if (isRed(i, total))
-            {
-                tagged.append("<col=ff0000>").append(total).append("<col=ffffff>");
-            }
-            else
-            {
-                tagged.append(total);
-            }
+            boolean full = isRed(i, total);
+            panelTexts[shown] = Integer.toString(total);
+            panelColors[shown] = full ? Color.RED : TIERS[i].color;
+            panelFull[shown] = full;
+            shown++;
         }
         if (!anyHeld)
         {
             hidePanel();
             return;
         }
-        overlay.show(tagged.toString(), plain.toString());
+        overlay.show(panelTexts, panelColors, panelFull, shown, plain.toString());
         if (log.isDebugEnabled())
         {
             log.debug("[clue] panel {}: text={}", panelShown ? "updated" : "shown", plain);
@@ -603,8 +605,24 @@ public class ClueCountFeature implements Feature
     }
 
     // Adds, updates or removes each tier's info box to match its total and toggle. Client thread.
+    // The manager places a new box after every box with the same priority and plugin, so a tier
+    // coming back would land behind higher tiers; when any box is added, all shown boxes are
+    // re-added in tier order.
     private void refreshBoxes()
     {
+        boolean reorder = false;
+        for (int i = 0; i < TIERS.length; i++)
+        {
+            if (enabled[i] && invCounts[i] + bankCounts[i] > 0 && (boxes[i] == null || !boxes[i].shown))
+            {
+                reorder = true;
+                break;
+            }
+        }
+        if (reorder)
+        {
+            removeAllBoxes();
+        }
         for (int i = 0; i < TIERS.length; i++)
         {
             Tier tier = TIERS[i];

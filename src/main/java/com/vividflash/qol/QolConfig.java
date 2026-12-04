@@ -39,9 +39,17 @@ public interface QolConfig extends Config
     String GROUP = "personalqol";
 
     @ConfigSection(
-        name = "Use",
+        name = "Alch Protection",
         description = "",
         position = 30,
+        closedByDefault = true
+    )
+    String alchProtectSection = "alchProtectSection";
+
+    @ConfigSection(
+        name = "Use",
+        description = "",
+        position = 150,
         closedByDefault = true
     )
     String useSection = "useSection";
@@ -49,7 +57,7 @@ public interface QolConfig extends Config
     @ConfigSection(
         name = "Withdraw Limits",
         description = "",
-        position = 40,
+        position = 160,
         closedByDefault = true
     )
     String withdrawSection = "withdrawSection";
@@ -57,7 +65,7 @@ public interface QolConfig extends Config
     @ConfigSection(
         name = "WL: Superglass Make",
         description = "",
-        position = 50,
+        position = 190,
         closedByDefault = true
     )
     String withdrawSuperglassSection = "withdrawSuperglassSection";
@@ -65,7 +73,7 @@ public interface QolConfig extends Config
     @ConfigSection(
         name = "WL: Fossil Island",
         description = "",
-        position = 60,
+        position = 180,
         closedByDefault = true
     )
     String withdrawFossilIslandSection = "withdrawFossilIslandSection";
@@ -73,7 +81,7 @@ public interface QolConfig extends Config
     @ConfigSection(
         name = "WL: Farming",
         description = "",
-        position = 70,
+        position = 170,
         closedByDefault = true
     )
     String withdrawFarmingSection = "withdrawFarmingSection";
@@ -81,7 +89,7 @@ public interface QolConfig extends Config
     @ConfigSection(
         name = "Block spells",
         description = "",
-        position = 80,
+        position = 40,
         closedByDefault = true
     )
     String blockSpellsSection = "blockSpellsSection";
@@ -89,7 +97,7 @@ public interface QolConfig extends Config
     @ConfigSection(
         name = "Chat filtering",
         description = "",
-        position = 90,
+        position = 50,
         closedByDefault = true
     )
     String chatFilterSection = "chatFilterSection";
@@ -97,7 +105,7 @@ public interface QolConfig extends Config
     @ConfigSection(
         name = "Require tool",
         description = "",
-        position = 100,
+        position = 120,
         closedByDefault = true
     )
     String requireToolSection = "requireToolSection";
@@ -105,7 +113,7 @@ public interface QolConfig extends Config
     @ConfigSection(
         name = "Potions",
         description = "",
-        position = 110,
+        position = 100,
         closedByDefault = true
     )
     String potionsSection = "potionsSection";
@@ -113,7 +121,7 @@ public interface QolConfig extends Config
     @ConfigSection(
         name = "Safety Guards",
         description = "",
-        position = 120,
+        position = 130,
         closedByDefault = true
     )
     String safetySection = "safetySection";
@@ -121,7 +129,7 @@ public interface QolConfig extends Config
     @ConfigSection(
         name = "Instance exit guard",
         description = "",
-        position = 130,
+        position = 80,
         closedByDefault = true
     )
     String deprioLeaveSection = "deprioLeaveSection";
@@ -129,7 +137,7 @@ public interface QolConfig extends Config
     @ConfigSection(
         name = "Hide & Mute",
         description = "",
-        position = 140,
+        position = 70,
         closedByDefault = true
     )
     String hideMuteSection = "hideMuteSection";
@@ -137,7 +145,7 @@ public interface QolConfig extends Config
     @ConfigSection(
         name = "Menu Swaps",
         description = "",
-        position = 150,
+        position = 90,
         closedByDefault = true
     )
     String menuSwapsSection = "menuSwapsSection";
@@ -145,7 +153,7 @@ public interface QolConfig extends Config
     @ConfigSection(
         name = "Clues",
         description = "Clue counts per tier, beginner to master, scrolls and scroll boxes, bank included.",
-        position = 160,
+        position = 60,
         closedByDefault = true
     )
     String cluesSection = "cluesSection";
@@ -153,7 +161,7 @@ public interface QolConfig extends Config
     @ConfigSection(
         name = "Sailing",
         description = "",
-        position = 170,
+        position = 140,
         closedByDefault = true
     )
     String sailingSection = "sailingSection";
@@ -161,7 +169,7 @@ public interface QolConfig extends Config
     @ConfigSection(
         name = "Repot Flash",
         description = "Flashes the inventory when a potion effect is about to run out.",
-        position = 180,
+        position = 110,
         closedByDefault = true
     )
     String repotFlashSection = "repotFlashSection";
@@ -170,7 +178,7 @@ public interface QolConfig extends Config
         keyName = "showBlockMessages",
         name = "Show block messages",
         description = "",
-        position = 10
+        position = 20
     )
     default boolean showBlockMessages()
     {
@@ -290,7 +298,7 @@ public interface QolConfig extends Config
         keyName = "questFoodGuard",
         name = "Quest Food Item Guard",
         description = "Removes Eat/Drink on quest items.",
-        position = 20
+        position = 10
     )
     default boolean questFoodGuard()
     {
@@ -759,8 +767,8 @@ public interface QolConfig extends Config
         keyName = "alchProtect",
         name = "Alch protection",
         description = "Hides protected items while alching, by spell or Explorer's ring.",
-        section = blockSpellsSection,
-        position = 70
+        section = alchProtectSection,
+        position = 10
     )
     default boolean alchProtect()
     {
@@ -771,8 +779,8 @@ public interface QolConfig extends Config
         keyName = "alchProtectUntradeables",
         name = "Protect untradeables",
         description = "",
-        section = blockSpellsSection,
-        position = 80
+        section = alchProtectSection,
+        position = 20
     )
     default boolean alchProtectUntradeables()
     {
@@ -782,9 +790,9 @@ public interface QolConfig extends Config
     @ConfigItem(
         keyName = "alchProtectCollectionLog",
         name = "Protect collection log items",
-        description = "",
-        section = blockSpellsSection,
-        position = 90
+        description = "Also items made from them.",
+        section = alchProtectSection,
+        position = 30
     )
     default boolean alchProtectCollectionLog()
     {
@@ -795,8 +803,8 @@ public interface QolConfig extends Config
         keyName = "alchProtectList",
         name = "Protected items",
         description = "Comma-separated item names.",
-        section = blockSpellsSection,
-        position = 100
+        section = alchProtectSection,
+        position = 40
     )
     default String alchProtectList()
     {
