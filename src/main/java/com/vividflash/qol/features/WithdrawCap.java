@@ -29,7 +29,7 @@ import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
 import net.runelite.api.events.MenuOptionClicked;
 
-// The one withdraw cap check shared by every withdraw limit (Withdraw Limits, WL: Farming,
+// The one withdraw cap check shared by every withdraw limit (Withdraw Limits, Farming WL:,
 // WL: Fossil Island, WL: Superglass Make seaweed). A click is blocked when the cap is already
 // reached or when the option takes out more than is left under it; otherwise the caller adds the
 // returned amount to its tracked count, so a rapid follow-up click sees it before the inventory

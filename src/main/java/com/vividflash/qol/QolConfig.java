@@ -87,14 +87,6 @@ public interface QolConfig extends Config
     String withdrawFossilIslandSection = "withdrawFossilIslandSection";
 
     @ConfigSection(
-        name = "WL: Farming",
-        description = "",
-        position = 170,
-        closedByDefault = true
-    )
-    String withdrawFarmingSection = "withdrawFarmingSection";
-
-    @ConfigSection(
         name = "Block spells",
         description = "",
         position = 40,
@@ -623,11 +615,23 @@ public interface QolConfig extends Config
     }
 
     @ConfigItem(
+        keyName = "farmingWithdrawLimits",
+        name = "WL: Enable farming withdraw limits",
+        description = "No skips every WL: setting below.",
+        section = farmingSection,
+        position = 40
+    )
+    default YesNo farmingWithdrawLimits()
+    {
+        return YesNo.NO;
+    }
+
+    @ConfigItem(
         keyName = "volcanicAshWithdrawLimitEnabled",
-        name = "Volcanic ash",
+        name = "WL: Volcanic ash",
         description = "",
-        section = withdrawFarmingSection,
-        position = 50
+        section = farmingSection,
+        position = 90
     )
     default boolean volcanicAshWithdrawLimitEnabled()
     {
@@ -636,10 +640,10 @@ public interface QolConfig extends Config
 
     @ConfigItem(
         keyName = "volcanicAshWithdrawLimitAmount",
-        name = "Volcanic ash amount",
+        name = "WL: Volcanic ash amount",
         description = "Total in inventory.",
-        section = withdrawFarmingSection,
-        position = 60
+        section = farmingSection,
+        position = 100
     )
     @Range(min = 1, max = 10000)
     default int volcanicAshWithdrawLimitAmount()
@@ -649,10 +653,10 @@ public interface QolConfig extends Config
 
     @ConfigItem(
         keyName = "spadeWithdrawLimitEnabled",
-        name = "Spade (max 1)",
+        name = "WL: Spade (max 1)",
         description = "",
-        section = withdrawFarmingSection,
-        position = 40
+        section = farmingSection,
+        position = 80
     )
     default boolean spadeWithdrawLimitEnabled()
     {
@@ -661,10 +665,10 @@ public interface QolConfig extends Config
 
     @ConfigItem(
         keyName = "coralElkhornWithdrawLimitEnabled",
-        name = "Coral: Elkhorn",
+        name = "WL: Coral: Elkhorn",
         description = "",
-        section = withdrawFarmingSection,
-        position = 20
+        section = farmingSection,
+        position = 60
     )
     default boolean coralElkhornWithdrawLimitEnabled()
     {
@@ -673,10 +677,10 @@ public interface QolConfig extends Config
 
     @ConfigItem(
         keyName = "coralPillarWithdrawLimitEnabled",
-        name = "Coral: Pillar",
+        name = "WL: Coral: Pillar",
         description = "",
-        section = withdrawFarmingSection,
-        position = 30
+        section = farmingSection,
+        position = 70
     )
     default boolean coralPillarWithdrawLimitEnabled()
     {
@@ -685,10 +689,10 @@ public interface QolConfig extends Config
 
     @ConfigItem(
         keyName = "coralWithdrawLimitAmount",
-        name = "Coral amount",
+        name = "WL: Coral amount",
         description = "Per coral type, in inventory.",
-        section = withdrawFarmingSection,
-        position = 10
+        section = farmingSection,
+        position = 50
     )
     @Range(min = 1, max = 28)
     default int coralWithdrawLimitAmount()

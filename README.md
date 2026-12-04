@@ -85,6 +85,15 @@ limit for that tier, worked out from your scroll case unlocks.
   The default covers crops, herbs, fruit and `Grimy*` herbs.
 - **Farm produce guard: scenery**: comma-separated object names with `*`
   wildcards. Default `Daisies`, the flowers beside Lletya's fruit tree patch.
+- **WL: Enable farming withdraw limits**: `Yes` turns on the WL: settings
+  below, `No` skips all of them. Default `No`.
+- **WL: Coral amount**: cap per coral type, default `10` (range 1 to 28).
+- **WL: Coral: Elkhorn** and **WL: Coral: Pillar**: each capped at **WL: Coral
+  amount**. Default on.
+- **WL: Spade (max 1)**: caps Spade at 1. Default on.
+- **WL: Volcanic ash**: capped at **WL: Volcanic ash amount** carried in total,
+  withdrawable in any increments up to the cap. Default on.
+- **WL: Volcanic ash amount**: default `50` (range 1 to 10000).
 
 **Hide & Mute**
 
@@ -250,16 +259,6 @@ out. Nothing shows while you carry no matching potion.
   left under the cap is blocked, `Withdraw-All` included, and so is any
   withdraw once the cap is reached. `Withdraw-X` goes through while you are
   under the cap. Noted copies you carry count toward the cap.
-
-**WL: Farming**
-
-- **Coral amount**: cap per coral type, default `10` (range 1 to 28).
-- **Coral: Elkhorn** and **Coral: Pillar**: each capped at **Coral amount**.
-  Default on.
-- **Spade (max 1)**: caps Spade at 1. Default on.
-- **Volcanic ash**: capped at **Volcanic ash amount** carried in total,
-  withdrawable in any increments up to the cap. Default on.
-- **Volcanic ash amount**: default `50` (range 1 to 10000).
 
 **WL: Fossil Island**
 

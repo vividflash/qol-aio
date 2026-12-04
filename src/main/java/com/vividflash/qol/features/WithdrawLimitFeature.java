@@ -25,6 +25,7 @@
 package com.vividflash.qol.features;
 
 import com.vividflash.qol.QolConfig;
+import com.vividflash.qol.YesNo;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -222,28 +223,31 @@ public class WithdrawLimitFeature implements Feature
 
         int itemId = event.getItemId();
 
-        if (itemId == ItemID.FOSSIL_VOLCANIC_ASH && config.volcanicAshWithdrawLimitEnabled())
+        if (config.farmingWithdrawLimits() == YesNo.YES)
         {
-            checkLimit(event, itemId, "WL: Farming", "Volcanic ash", config.volcanicAshWithdrawLimitAmount());
-            return;
-        }
+            if (itemId == ItemID.FOSSIL_VOLCANIC_ASH && config.volcanicAshWithdrawLimitEnabled())
+            {
+                checkLimit(event, itemId, "WL: Farming", "Volcanic ash", config.volcanicAshWithdrawLimitAmount());
+                return;
+            }
 
-        if (itemId == ItemID.SPADE && config.spadeWithdrawLimitEnabled())
-        {
-            checkLimit(event, itemId, "WL: Farming", "Spade", 1);
-            return;
-        }
+            if (itemId == ItemID.SPADE && config.spadeWithdrawLimitEnabled())
+            {
+                checkLimit(event, itemId, "WL: Farming", "Spade", 1);
+                return;
+            }
 
-        if (itemId == ItemID.CORAL_ELKHORN && config.coralElkhornWithdrawLimitEnabled())
-        {
-            checkLimit(event, itemId, "WL: Farming", "Elkhorn coral", config.coralWithdrawLimitAmount());
-            return;
-        }
+            if (itemId == ItemID.CORAL_ELKHORN && config.coralElkhornWithdrawLimitEnabled())
+            {
+                checkLimit(event, itemId, "WL: Farming", "Elkhorn coral", config.coralWithdrawLimitAmount());
+                return;
+            }
 
-        if (itemId == ItemID.CORAL_PILLAR && config.coralPillarWithdrawLimitEnabled())
-        {
-            checkLimit(event, itemId, "WL: Farming", "Pillar coral", config.coralWithdrawLimitAmount());
-            return;
+            if (itemId == ItemID.CORAL_PILLAR && config.coralPillarWithdrawLimitEnabled())
+            {
+                checkLimit(event, itemId, "WL: Farming", "Pillar coral", config.coralWithdrawLimitAmount());
+                return;
+            }
         }
 
         if (!config.withdrawLimitEnabled())
