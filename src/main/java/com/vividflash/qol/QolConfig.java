@@ -925,7 +925,7 @@ public interface QolConfig extends Config
     )
     default boolean implingsEnabled()
     {
-        return true;
+        return false;
     }
 
     @ConfigItem(

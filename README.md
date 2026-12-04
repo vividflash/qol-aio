@@ -113,7 +113,7 @@ limit for that tier, worked out from your scroll case unlocks.
 
 **Implings**
 
-- **Enable implings**: off skips every setting below. Default on.
+- **Enable implings**: off skips every setting below. Default off.
 - **Block world-hop near impling**: blocks world hops while an impling from
   **Impling types** is in the loaded scene, both from the world switcher and
   from RuneLite's World Hopper hotkeys and panel. Never blocks on a PvP world.
