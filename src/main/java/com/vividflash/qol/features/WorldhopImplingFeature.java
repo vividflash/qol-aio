@@ -37,7 +37,6 @@ import net.runelite.api.Client;
 import net.runelite.api.MessageNode;
 import net.runelite.api.NPC;
 import net.runelite.api.WorldView;
-import net.runelite.api.events.ChatMessage;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.MenuOptionClicked;
 import net.runelite.api.gameval.InterfaceID;
@@ -98,13 +97,10 @@ public class WorldhopImplingFeature implements Feature
     // this line; its hop only fires on a tick with the switcher open, so posting the line first on
     // those ticks (higher priority runs first) cancels it. The line is removed from the chat box.
     static final String CORE_HOP_RESET = "Please finish what you're doing before using the World Switcher.";
-    private static final String CORE_HOP_LINE = "Quick-hopping to World";
 
-    // World Hopper opens the switcher first and gives up after 3 tries, so a request older than
-    // this many ticks is over.
-    private static final int HOP_REQUEST_TICKS = 5;
-
-    private int hopRequestTick = -1;
+    // true while the switcher is open with a listed impling around, so the [Safety] line shows once
+    // per stretch instead of every tick.
+    private boolean blocking;
 
     @Subscribe(priority = 1)
     public void onGameTick(GameTick event)
@@ -112,11 +108,13 @@ public class WorldhopImplingFeature implements Feature
         if (implingPatterns.isEmpty() || client.getWidget(InterfaceID.Worldswitcher.BUTTONS) == null
             || !config.worldhopImplingGuard())
         {
+            blocking = false;
             return;
         }
         NPC impling = findGuardedImpling();
         if (impling == null)
         {
+            blocking = false;
             return;
         }
 
@@ -128,29 +126,18 @@ public class WorldhopImplingFeature implements Feature
             client.refreshChat();
         }
 
-        if (hopRequestTick >= 0 && client.getTickCount() - hopRequestTick <= HOP_REQUEST_TICKS)
+        if (!blocking)
         {
-            hopRequestTick = -1;
+            blocking = true;
             if (log.isDebugEnabled())
             {
-                log.debug("[impling] World Hopper hop blocked: impling={}", impling.getName());
+                log.debug("[impling] World Hopper hops blocked: impling={}", impling.getName());
             }
             if (config.showBlockMessages())
             {
                 client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",
                     "[Safety] " + impling.getName() + " nearby, world-hop blocked. Catch it first.", null);
             }
-        }
-    }
-
-    // World Hopper prints this line per hop request (its "Show world hop message", on by
-    // default); it only decides whether the [Safety] line shows, the block runs without it.
-    @Subscribe
-    public void onChatMessage(ChatMessage event)
-    {
-        if (event.getType() == ChatMessageType.CONSOLE && event.getMessage().startsWith(CORE_HOP_LINE))
-        {
-            hopRequestTick = client.getTickCount();
         }
     }
 
