@@ -97,7 +97,8 @@ limit for that tier, worked out from your scroll case unlocks.
 - **Loot whitelist**: item names that always count, with `*` wildcards.
   Default `*(elite), *(hard), *(master), Twisted bow`.
 - **Object options**: object menu options that are moved, with `*` wildcards.
-  Default `exit,leave,quick-exit,quick-leave,pass-through,travel,quick-travel`.
+  Default
+  `exit,leave,quick-exit,quick-leave,pass-through,travel,quick-travel,teleport`.
 
 **Menu Swaps**
 

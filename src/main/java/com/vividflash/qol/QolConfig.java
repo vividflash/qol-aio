@@ -954,7 +954,7 @@ public interface QolConfig extends Config
     )
     default String deprioLeaveOptions()
     {
-        return "exit,leave,quick-exit,quick-leave,pass-through,travel,quick-travel";
+        return "exit,leave,quick-exit,quick-leave,pass-through,travel,quick-travel,teleport";
     }
 
     @ConfigItem(
