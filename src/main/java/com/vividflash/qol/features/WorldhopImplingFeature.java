@@ -36,6 +36,7 @@ import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
 import net.runelite.api.MessageNode;
 import net.runelite.api.NPC;
+import net.runelite.api.WorldType;
 import net.runelite.api.WorldView;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.MenuOptionClicked;
@@ -131,12 +132,12 @@ public class WorldhopImplingFeature implements Feature
             blocking = true;
             if (log.isDebugEnabled())
             {
-                log.debug("[impling] World Hopper hops blocked: impling={}", impling.getName());
+                log.debug("[impling] World hop blocked: {} nearby (World Hopper)", impling.getName());
             }
             if (config.showBlockMessages())
             {
                 client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",
-                    "[Safety] " + impling.getName() + " nearby, world-hop blocked. Catch it first.", null);
+                    "[Safety] World hop blocked: " + impling.getName() + " nearby.", null);
             }
         }
     }
@@ -154,19 +155,19 @@ public class WorldhopImplingFeature implements Feature
         NPC impling = findGuardedImpling();
         if (log.isDebugEnabled() && impling == null)
         {
-            log.debug("[impling] world-hop allowed, no listed impling in the scene");
+            log.debug("[impling] World hop allowed: no listed impling nearby");
         }
         if (impling != null)
         {
             event.consume();
             if (log.isDebugEnabled())
             {
-                log.debug("[impling] world-hop blocked: impling={} option={}", impling.getName(), event.getMenuOption());
+                log.debug("[impling] World hop blocked: {} nearby (switcher {})", impling.getName(), event.getMenuOption());
             }
             if (config.showBlockMessages())
             {
                 client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",
-                    "[Safety] " + impling.getName() + " nearby, world-hop blocked. Catch it first.", null);
+                    "[Safety] World hop blocked: " + impling.getName() + " nearby.", null);
             }
         }
     }
@@ -191,8 +192,13 @@ public class WorldhopImplingFeature implements Feature
         return hop;
     }
 
+    // Never on a PvP world: a hop there can be the way out of a fight.
     private NPC findGuardedImpling()
     {
+        if (WorldType.isPvpWorld(client.getWorldType()))
+        {
+            return null;
+        }
         WorldView worldView = client.getTopLevelWorldView();
         if (worldView == null)
         {
