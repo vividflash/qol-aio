@@ -81,9 +81,10 @@ public class AlchProtectFeature implements Feature
     private static final int PAGE_ITEMS_ENUM_PARAM_ID = 690;
 
     // Spell names as they appear in the menu target.
-    // Collection log items players alch on purpose: Digsite pendants get alched at the last
-    // charges, and spares stay over once the mounted pendant is built.
-    private static final Set<Integer> COLLECTION_LOG_ALCHABLE = Set.of(
+    // Untradeable collection log items players alch on purpose: Digsite pendants get alched at the
+    // last charge, and spares stay over once the mounted pendant is built. Exempt from the
+    // collection log and untradeable rules; the Protected items list still applies.
+    private static final Set<Integer> ALCHED_ON_PURPOSE = Set.of(
         ItemID.NECKLACE_OF_DIGSITE_1, ItemID.NECKLACE_OF_DIGSITE_2, ItemID.NECKLACE_OF_DIGSITE_3,
         ItemID.NECKLACE_OF_DIGSITE_4, ItemID.NECKLACE_OF_DIGSITE_5);
 
@@ -480,9 +481,13 @@ public class AlchProtectFeature implements Feature
         // direction is a canonicalisation, so it is taken only when getNote()
         // says this really is a note. ItemManager.canonicalize does the same.
         int unnoted = itemManager.canonicalize(itemId);
+        if (ALCHED_ON_PURPOSE.contains(unnoted))
+        {
+            return false;
+        }
 
         if (protectCollectionLog && collectionLogItemIds != null
-            && collectionLogItemIds.contains(unnoted) && !COLLECTION_LOG_ALCHABLE.contains(unnoted))
+            && collectionLogItemIds.contains(unnoted))
         {
             // Collection log entries are stored as unnoted ids.
             return true;

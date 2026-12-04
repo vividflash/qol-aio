@@ -24,9 +24,9 @@ sections, and each feature has its own toggle.
   interface is open. Noted items are checked as their unnoted form. Default
   on.
 - **Protect collection log items**: also items made from them, such as the
-  Zombie axe from a Broken zombie axe. Digsite pendants stay alchable.
-  Default on.
-- **Protect untradeables**: default on.
+  Zombie axe from a Broken zombie axe. Default on.
+- **Protect untradeables**: default on. Digsite pendants stay alchable under
+  this rule and the collection log one.
 - **Protect impling jars**: filled and empty impling jars. Default on.
 - **Protected items**: comma-separated item names that are also protected.
   Default empty.
