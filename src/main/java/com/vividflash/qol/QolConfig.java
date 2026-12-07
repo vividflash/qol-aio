@@ -820,6 +820,18 @@ public interface QolConfig extends Config
     }
 
     @ConfigItem(
+        keyName = "alchAllowList",
+        name = "Alchable items",
+        description = "Comma-separated item names exempt from the collection log and untradeable rules.",
+        section = alchProtectSection,
+        position = 25
+    )
+    default String alchAllowList()
+    {
+        return "";
+    }
+
+    @ConfigItem(
         keyName = "alchProtectImplingJars",
         name = "Protect impling jars",
         description = "",

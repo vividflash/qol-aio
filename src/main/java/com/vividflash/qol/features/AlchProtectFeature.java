@@ -80,14 +80,16 @@ public class AlchProtectFeature implements Feature
     private static final int TAB_PAGES_ENUM_PARAM_ID = 683;
     private static final int PAGE_ITEMS_ENUM_PARAM_ID = 690;
 
-    // Spell names as they appear in the menu target.
-    // Untradeable collection log items players alch on purpose: Digsite pendants get alched at the
-    // last charge, and spares stay over once the mounted pendant is built. Exempt from the
-    // collection log and untradeable rules; the Protected items list still applies.
+    // Untradeable items players alch on purpose: Digsite pendants get alched at the last charge,
+    // and spares stay over once the mounted pendant is built; empty Facility bottles drop while
+    // salvaging and get alched for cash.
+    // Exempt from the collection log and untradeable rules; the Protected items list still applies.
     private static final Set<Integer> ALCHED_ON_PURPOSE = Set.of(
         ItemID.NECKLACE_OF_DIGSITE_1, ItemID.NECKLACE_OF_DIGSITE_2, ItemID.NECKLACE_OF_DIGSITE_3,
-        ItemID.NECKLACE_OF_DIGSITE_4, ItemID.NECKLACE_OF_DIGSITE_5);
+        ItemID.NECKLACE_OF_DIGSITE_4, ItemID.NECKLACE_OF_DIGSITE_5,
+        ItemID.SAILING_FACILITY_BOTTLE_EMPTY);
 
+    // Spell names as they appear in the menu target.
     private static final String LOW_ALCHEMY_SPELL = "Low Level Alchemy";
     private static final String HIGH_ALCHEMY_SPELL = "High Level Alchemy";
 
@@ -117,6 +119,10 @@ public class AlchProtectFeature implements Feature
     private volatile boolean protectImplingJars;
     private volatile boolean protectCollectionLog;
     private volatile Set<String> protectList = new HashSet<>();
+    private volatile Set<String> alchableList = new HashSet<>();
+
+    // Hidden ids of the last logged selection; a cast that hides the same items logs nothing.
+    private String lastLoggedIds = "";
 
     // Populated once from the cache on the client thread; unnoted item ids only.
     private Set<Integer> collectionLogItemIds = null;
@@ -129,10 +135,12 @@ public class AlchProtectFeature implements Feature
         protectImplingJars = config.alchProtectImplingJars();
         protectCollectionLog = config.alchProtectCollectionLog();
         protectList = parseProtectList(config.alchProtectList());
+        alchableList = parseProtectList(config.alchAllowList());
         if (log.isDebugEnabled())
         {
-            log.debug("[config] enabled={} untradeables={} implingJars={} collectionLog={} list={}",
-                enabled, protectUntradeables, protectImplingJars, protectCollectionLog, config.alchProtectList());
+            log.debug("[config] enabled={} untradeables={} implingJars={} collectionLog={} list={} alchable={}",
+                enabled, protectUntradeables, protectImplingJars, protectCollectionLog, config.alchProtectList(),
+                config.alchAllowList());
         }
         eventBus.register(this);
         // If the plugin starts while already logged in, the cache is available now.
@@ -195,6 +203,12 @@ public class AlchProtectFeature implements Feature
         if ("alchProtectList".equals(key))
         {
             protectList = parseProtectList(config.alchProtectList());
+            rehideIfAlching();
+            return;
+        }
+        if ("alchAllowList".equals(key))
+        {
+            alchableList = parseProtectList(config.alchAllowList());
             rehideIfAlching();
             return;
         }
@@ -272,19 +286,11 @@ public class AlchProtectFeature implements Feature
         if (option.contains("Cast") && !targetText.contains("->")
             && (targetText.contains(LOW_ALCHEMY_SPELL) || targetText.contains(HIGH_ALCHEMY_SPELL)))
         {
-            if (mode != AlchMode.SPELL && log.isDebugEnabled())
-            {
-                log.debug("[alch] alch spell selected, protecting items: target={}", targetText);
-            }
             mode = AlchMode.SPELL;
         }
         else if (mode == AlchMode.SPELL)
         {
             // Any other click ends a pending spell-alch selection: the cast on an item or a cancel.
-            if (log.isDebugEnabled())
-            {
-                log.debug("[alch] spell selection ended by click: option={} target={}", option, targetText);
-            }
             mode = AlchMode.NONE;
             showHidden();
         }
@@ -454,7 +460,12 @@ public class AlchProtectFeature implements Feature
         }
         if (log.isDebugEnabled() && newIds != null && hiddenItems.size() > hiddenBefore)
         {
-            log.debug("[alch] hid {} protected items, mode={} new ids=[{}]", hiddenItems.size(), mode, newIds);
+            String ids = hiddenIds();
+            if (!ids.equals(lastLoggedIds))
+            {
+                lastLoggedIds = ids;
+                log.debug("[alch] hid {} protected items, mode={} ids=[{}]", hiddenItems.size(), mode, ids);
+            }
         }
     }
 
@@ -481,7 +492,7 @@ public class AlchProtectFeature implements Feature
         // direction is a canonicalisation, so it is taken only when getNote()
         // says this really is a note. ItemManager.canonicalize does the same.
         int unnoted = itemManager.canonicalize(itemId);
-        if (ALCHED_ON_PURPOSE.contains(unnoted))
+        if (ALCHED_ON_PURPOSE.contains(unnoted) || (!alchableList.isEmpty() && alchableList.contains(name)))
         {
             return false;
         }
@@ -586,6 +597,15 @@ public class AlchProtectFeature implements Feature
             }
             hiddenItems.clear();
         });
+    }
+
+    // Sorted, so the same items in other slots read as the same selection.
+    private String hiddenIds()
+    {
+        StringBuilder out = new StringBuilder();
+        hiddenItems.stream().mapToInt(Widget::getItemId).sorted().forEach(id ->
+            out.append(out.length() == 0 ? "" : ",").append(id));
+        return out.toString();
     }
 
     private static Set<String> parseProtectList(String text)

@@ -25,8 +25,10 @@ sections, and each feature has its own toggle.
   on.
 - **Protect collection log items**: also items made from them, such as the
   Zombie axe from a Broken zombie axe. Default on.
-- **Protect untradeables**: default on. Digsite pendants stay alchable under
-  this rule and the collection log one.
+- **Alchable items**: comma-separated item names exempt from the collection
+  log and untradeable rules. Default empty.
+- **Protect untradeables**: default on. Digsite pendants and empty Facility
+  bottles stay alchable under this rule and the collection log one.
 - **Protect impling jars**: filled and empty impling jars. Default on.
 - **Protected items**: comma-separated item names that are also protected.
   Default empty.
